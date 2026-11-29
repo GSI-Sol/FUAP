@@ -1,0 +1,9 @@
+# ninja log v7
+17	80	8173966084757456	CMakeFiles/fuap.dir/src/main.c.obj	9979923a7f643847
+81	161	8173966085396103	fuap.exe	1bdfcf49aac8b52a
+20	287	8174810967265220	build.ninja	fcf65a546df1b77d
+20	287	8174810967265220	C:/Projects/Portfolio/C/FUAP/build/cmake_install.cmake	fcf65a546df1b77d
+15	705	8174810967743174	CMakeFiles/fuap.dir/src/main.c.obj	9979923a7f643847
+705	888	8174810974645925	fuap.exe	1bdfcf49aac8b52a
+26	739	8176053325203932	CMakeFiles/fuap.dir/src/main.c.obj	9979923a7f643847
+739	928	8176053332339507	fuap.exe	1bdfcf49aac8b52a

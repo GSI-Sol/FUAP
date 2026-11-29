@@ -1,0 +1,3 @@
+C:/Projects/Portfolio/C/FUAP/build/CMakeFiles/fuap.dir
+C:/Projects/Portfolio/C/FUAP/build/CMakeFiles/edit_cache.dir
+C:/Projects/Portfolio/C/FUAP/build/CMakeFiles/rebuild_cache.dir
