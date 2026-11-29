@@ -2,7 +2,23 @@
 #include <string.h>
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
-    while (*s1 && *s2) {
+    
+    if (!s1||!s2)
+    {
+        if (!s1&&!s2)
+        {
+            return true;
+        }
+        
+        else
+        {
+            return false;
+        }
+        
+    }
+
+    while (*s1 && *s2) 
+    {
         if (tolower((unsigned char)*s1) != tolower((unsigned char)*s2)) {
             return false;
         }
