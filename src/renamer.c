@@ -1,5 +1,6 @@
 #include <renamer.h>
 #include <string.h>
+#include <ctype.h>
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
     
@@ -30,8 +31,8 @@ static const char *getExtensionPosition(const char *filename)
 static bool containsString(const char *arr[], size_t size, const char *target) 
 {
     for (size_t i = 0; i < size; i++) {
-        // strcmp returns 0 when two strings are identical
-        if (strcmp(arr[i], target) == 0) {
+        if (stringsEqualIgnoreCase(arr[i], target)) 
+        {
             return true;
         }
     }
