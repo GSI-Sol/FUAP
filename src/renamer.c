@@ -30,6 +30,9 @@ static const char *getExtensionPosition(const char *filename)
 
 static bool containsString(const char *arr[], size_t size, const char *target) 
 {
+    if (!arr || !target || size > 0)
+        return false;
+
     for (size_t i = 0; i < size; i++) {
         if (stringsEqualIgnoreCase(arr[i], target)) 
         {
