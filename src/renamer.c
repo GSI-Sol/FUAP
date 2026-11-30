@@ -5,7 +5,9 @@
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
     
     if (!s1 || !s2)
+    {
         return false;
+    }
 
     while (*s1 && *s2) 
     {
@@ -15,31 +17,56 @@ static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
         s1++;
         s2++;
     }
+
     return *s1 == *s2;
 }
 
-static const char *getExtensionPosition(const char *filename)
+static bool endsWithString(const char *filename, const char *target) 
 {
-    const char *dot = strrchr(filename, '.');
+    if (!filename || !target)
+    {
+        return false;
+    }
 
-    if (dot == NULL || dot == filename)
-        return filename + strlen(filename);
+    if (strlen(filename) < strlen(target))
+    {
+        return false;
+    }
 
-    return dot;
+    const char *extension = filename + strlen(filename) - strlen(target);
+
+    if(stringsEqualIgnoreCase(extension, target))
+    {
+        return true;
+    }
+    
+    else
+    {
+        return false;
+    }
+    
+
 }
 
-static bool containsString(const char *arr[], size_t size, const char *target) 
-{
-    if (!arr || !target)
-        return false;
+int compareLengthDesc(const void *a, const void *b) {
+    // Cast the void pointers to pointers to char* (elements of the array)
+    const char *str1 = *(const char **)a;
+    const char *str2 = *(const char **)b;
 
-    for (size_t i = 0; i < size; i++) {
-        if (stringsEqualIgnoreCase(arr[i], target)) 
-        {
-            return true;
-        }
-    }
-    return false;
+    size_t len1 = strlen(str1);
+    size_t len2 = strlen(str2);
+
+    // Return positive if str2 is longer (puts str2 before str1)
+    if (len2 > len1) return 1;
+    if (len2 < len1) return -1;
+    
+    // Optional: Tie-breaker (alphabetical order if lengths are equal)
+    return strcmp(str1, str2); 
+}
+
+// Wrapper function to sort the array
+void sortArrayOfStringsByLength(char *arr[], size_t count) {
+    qsort(arr, count, sizeof(char *), compareLengthDesc);
 }
 
 bool validateFile(const char *filename, struct FileExtensionFilter filter)
@@ -54,23 +81,34 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
         return true;
     }
     
-    const char *extension = getExtensionPosition(filename);
+    //filtering string so longer extensiosn get checked first
+    sortArrayOfStringsByLength(filter.extensionStrings, filter.extensionCount);
 
-    bool extensionFound = false;
-
-    if (containsString(filter.extensionStrings, filter.extensionCount, extension))
+    for (size_t i = 0; i < filter.extensionCount; i++)
     {
-        extensionFound = true;
+        if (endsWithString(filename, filter.extensionStrings[i]))
+        {
+            switch (filter.filterMode) 
+            {
+                case FILTER_INCLUDE:
+                    return true;
+                case FILTER_EXCLUDE:
+                    return false;
+                default:
+                    return false;
+            }
+
+        }
     }
 
     switch (filter.filterMode) 
     {
         case FILTER_INCLUDE:
-            return extensionFound;
+            return false;
         case FILTER_EXCLUDE:
-            return !extensionFound;
+            return true;
         default:
             return false;
     }
-    
+
 }

@@ -18,8 +18,9 @@ struct FileExtensionFilter {
 };
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2);
-static const char *getExtensionPosition(const char *filename);
-static bool containsString(const char *arr[], size_t size, const char *target);
+static bool endsWithString(const char *filename, const char *target);
+int compareLengthDesc(const void *a, const void *b);
+void sortArrayOfStringsByLength(char *arr[], size_t count);
 bool validateFile(const char *filename, struct FileExtensionFilter filter);
 
 #endif
