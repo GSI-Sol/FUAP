@@ -81,6 +81,7 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
         return true;
     }
     
+    //TODO: refactor by moving the sort in another cuntion and call in orchestrating function once exists:
     //filtering string so longer extensiosn get checked first
     sortArrayOfStringsByLength(filter.extensionStrings, filter.extensionCount);
 
