@@ -1,6 +1,10 @@
 #include <renamer.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
     
@@ -49,18 +53,15 @@ static bool endsWithString(const char *filename, const char *target)
 }
 
 int compareLengthDesc(const void *a, const void *b) {
-    // Cast the void pointers to pointers to char* (elements of the array)
     const char *str1 = *(const char **)a;
     const char *str2 = *(const char **)b;
 
     size_t len1 = strlen(str1);
     size_t len2 = strlen(str2);
 
-    // Return positive if str2 is longer (puts str2 before str1)
     if (len2 > len1) return 1;
     if (len2 < len1) return -1;
     
-    // Optional: Tie-breaker (alphabetical order if lengths are equal)
     return strcmp(str1, str2); 
 }
 
@@ -81,8 +82,8 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
         return true;
     }
     
-    //TODO: refactor by moving the sort in another cuntion and call in orchestrating function once exists:
-    //filtering string so longer extensiosn get checked first
+    // TODO: refactor by moving the sort in another cuntion and call in orchestrating function once exists:
+    // filtering string so longer extensiosn get checked first
     sortArrayOfStringsByLength(filter.extensionStrings, filter.extensionCount);
 
     for (size_t i = 0; i < filter.extensionCount; i++)
@@ -112,4 +113,26 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
             return false;
     }
 
+}
+
+FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter filter)
+{
+    int filenamesLength = sizeof(filenames) / sizeof(filenames[0]);
+
+    FilteredFileList result = {
+                                .items =  malloc(filenamesLength * sizeof(char *)),  
+                                .count = 0
+                              };
+
+    for (int i = 0; i < filenamesLength; i++) 
+    {
+        if (validateFile(filenames[i], filter))
+        {
+            result.count++;
+            result.items[result.count-1] = filenames[i];
+        }
+        
+    }
+
+    return result;
 }
