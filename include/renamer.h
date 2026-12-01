@@ -17,10 +17,17 @@ struct FileExtensionFilter {
     enum FileFilterMode filterMode;
 };
 
+typedef struct {
+    char **items;
+    size_t count;
+} FilteredFileList;
+
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2);
 static bool endsWithString(const char *filename, const char *target);
 int compareLengthDesc(const void *a, const void *b);
 void sortArrayOfStringsByLength(char *arr[], size_t count);
 bool validateFile(const char *filename, struct FileExtensionFilter filter);
+FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter filter);
+
 
 #endif

@@ -134,5 +134,7 @@ FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter
         
     }
 
+    result.items = realloc(result.items, result.count * sizeof(char));
+
     return result;
 }
