@@ -120,7 +120,7 @@ FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter
     int filenamesLength = sizeof(filenames) / sizeof(filenames[0]);
 
     FilteredFileList result = {
-                                .items =  malloc(filenamesLength * sizeof(char *)),  
+                                .filenames =  malloc(filenamesLength * sizeof(char *)),  
                                 .count = 0
                               };
 
@@ -129,12 +129,12 @@ FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter
         if (validateFile(filenames[i], filter))
         {
             result.count++;
-            result.items[result.count-1] = filenames[i];
+            result.filenames[result.count-1] = filenames[i];
         }
         
     }
 
-    result.items = realloc(result.items, result.count * sizeof(char));
+    result.filenames = realloc(result.filenames, result.count * sizeof(char));
 
     return result;
 }

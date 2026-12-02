@@ -18,7 +18,7 @@ struct FileExtensionFilter {
 };
 
 typedef struct {
-    char **items;
+    char **filenames;
     size_t count;
 } FilteredFileList;
 
