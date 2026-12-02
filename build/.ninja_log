@@ -1,3 +1,5 @@
 # ninja log v7
 11	72	8176931804167788	CMakeFiles/fuap.dir/src/main.c.obj	2c9d84cb0ee69baa
 72	174	8176931804773972	fuap.exe	1bdfcf49aac8b52a
+35	761	8179337801434211	CMakeFiles/fuap.dir/src/main.c.obj	2c9d84cb0ee69baa
+761	945	8179337808703147	fuap.exe	1bdfcf49aac8b52a

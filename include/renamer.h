@@ -2,13 +2,18 @@
 #define FUAP_RENAMER_H
 
 #include <stddef.h>
-#include <string.h>
 #include <stdbool.h>
 
 enum FileFilterMode {
     FILTER_INCLUDE,
     FILTER_EXCLUDE,
     FILTER_NOFILTER
+};
+
+enum FileFilterStatus {
+    FILTER_SUCCESS,
+    FILTER_EMPTY_INPUT,
+    FILTER_MEMORY_ERROR
 };
 
 struct FileExtensionFilter {
@@ -18,16 +23,12 @@ struct FileExtensionFilter {
 };
 
 typedef struct {
-    char **filenames;
+    const char **filenames;
     size_t count;
-} FilteredFileList;
+    enum FileFilterStatus resultCode;
 
-static bool stringsEqualIgnoreCase(const char *s1, const char *s2);
-static bool endsWithString(const char *filename, const char *target);
-int compareLengthDesc(const void *a, const void *b);
-void sortArrayOfStringsByLength(char *arr[], size_t count);
+} FileFilterResult;
+
 bool validateFile(const char *filename, struct FileExtensionFilter filter);
-FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter filter);
-
-
+FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter);
 #endif

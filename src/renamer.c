@@ -3,8 +3,6 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <stdbool.h>
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
     
@@ -52,9 +50,10 @@ static bool endsWithString(const char *filename, const char *target)
 
 }
 
-int compareLengthDesc(const void *a, const void *b) {
-    const char *str1 = *(const char **)a;
-    const char *str2 = *(const char **)b;
+static int compareLengthDesc(const void *a, const void *b) 
+{
+    const char *str1 = *(const char * const *)a;
+    const char *str2 = *(const char * const *)b;
 
     size_t len1 = strlen(str1);
     size_t len2 = strlen(str2);
@@ -65,8 +64,8 @@ int compareLengthDesc(const void *a, const void *b) {
     return strcmp(str1, str2); 
 }
 
-// Wrapper function to sort the array
-void sortArrayOfStringsByLength(char *arr[], size_t count) {
+static void sortArrayOfStringsByLength(const char **arr, size_t count)
+{
     qsort(arr, count, sizeof(char *), compareLengthDesc);
 }
 
@@ -82,7 +81,7 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
         return true;
     }
     
-    // TODO: refactor by moving the sort in another cuntion and call in orchestrating function once exists:
+    // TODO: refactor by moving the sort in another function and call in orchestrating function once exists:
     // filtering string so longer extensiosn get checked first
     sortArrayOfStringsByLength(filter.extensionStrings, filter.extensionCount);
 
@@ -115,26 +114,62 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
 
 }
 
-FilteredFileList filterFiles(const char *filenames[], struct FileExtensionFilter filter)
+FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
 {
-    int filenamesLength = sizeof(filenames) / sizeof(filenames[0]);
-
-    FilteredFileList result = {
-                                .filenames =  malloc(filenamesLength * sizeof(char *)),  
-                                .count = 0
+    FileFilterResult result = {
+                                .count = 0,
+                                .filenames = NULL,
+                                .resultCode = FILTER_SUCCESS
                               };
-
-    for (int i = 0; i < filenamesLength; i++) 
+    
+    if ((filecount == 0))
     {
-        if (validateFile(filenames[i], filter))
+        result.resultCode = FILTER_EMPTY_INPUT;
+    } 
+
+    else
+    {
+        result.filenames =  malloc(filecount * sizeof(char *));
+
+        if ((result.filenames == NULL))
         {
-            result.count++;
-            result.filenames[result.count-1] = filenames[i];
+            result.resultCode = FILTER_MEMORY_ERROR;
         }
+
+        else
+        {
+            for (size_t i =  0; i < filecount; i++) 
+            {
+                if (validateFile(filenames[i], filter))
+                {
+                    result.count++;
+                    result.filenames[result.count-1] = filenames[i];
+                }
+            
+            }
+
+            if (result.count > 0)
+            {
+                const char **resizedFilenamesArray = realloc(result.filenames, result.count * sizeof(char *)); 
+
+                if (resizedFilenamesArray == NULL)
+                {
+                    free(result.filenames);
+                    result.filenames = NULL;
+                    result.resultCode = FILTER_MEMORY_ERROR;
+                    result.count = 0;
+                }
+
+                else
+                {
+                    result.filenames = resizedFilenamesArray;
+                }
+
+            }
         
+        }
+
     }
-
-    result.filenames = realloc(result.filenames, result.count * sizeof(char));
-
+    
     return result;
 }
