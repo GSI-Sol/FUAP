@@ -143,6 +143,21 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
 
     else
     {
+        if (filter.filterMode != FILTER_NOFILTER)
+        {
+            for (size_t i =  0; i < filter.extensionCount; i++)
+            {
+                if (filenames[i] == NULL)
+                {
+                    free(result.filenames);
+                    result.filenames = NULL;
+                    result.resultCode = FILTER_INVALID_INPUT;
+                    result.count = 0;
+                    return result;
+                }
+            }
+        }
+        
         result.filenames =  malloc(filecount * sizeof *result.filenames);
 
         if ((result.filenames == NULL))
