@@ -154,6 +154,12 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
         {
             for (size_t i =  0; i < filecount; i++) 
             {
+                if (filenames[i] = NULL)
+                {
+                    result.resultCode = FILTER_INVALID_INPUT;
+                    return result;
+                }
+
                 if (validateFile(filenames[i], filter))
                 {
                     result.count++;
