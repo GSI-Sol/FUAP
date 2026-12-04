@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <renamer.h>
 
 int main(void)
 {
