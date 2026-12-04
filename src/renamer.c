@@ -122,7 +122,21 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
                                 .resultCode = FILTER_SUCCESS
                               };
     
-    if ((filecount == 0))
+
+    
+    if (filenames == NULL && filecount > 0)
+    {
+        result.resultCode = FILTER_INVALID_INPUT;
+        return result;
+    }
+
+    else if (filter.filterMode != FILTER_NOFILTER && filter.extensionCount > 0 && filter.extensionStrings == NULL)
+    {
+        result.resultCode = FILTER_INVALID_INPUT;
+        return result;
+    }
+
+    else if ((filecount == 0))
     {
         result.resultCode = FILTER_EMPTY_INPUT;
     } 

@@ -13,6 +13,7 @@ enum FileFilterMode {
 enum FileFilterStatus {
     FILTER_SUCCESS,
     FILTER_EMPTY_INPUT,
+    FILTER_INVALID_INPUT,
     FILTER_MEMORY_ERROR
 };
 
