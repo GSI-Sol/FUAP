@@ -1,5 +1,9 @@
 # ninja log v7
-11	72	8176931804167788	CMakeFiles/fuap.dir/src/main.c.obj	2c9d84cb0ee69baa
-72	174	8176931804773972	fuap.exe	1bdfcf49aac8b52a
 35	761	8179337801434211	CMakeFiles/fuap.dir/src/main.c.obj	2c9d84cb0ee69baa
-761	945	8179337808703147	fuap.exe	1bdfcf49aac8b52a
+863	1049	8180871244220496	fuap.exe	f9e3cb427fa2ed25
+35	392	8180876683874204	build.ninja	851315bb6edd30e8
+35	392	8180876683830777	C:/Users/Shadowfax/Documents/GitHub/FUAP/build/cmake_install.cmake	851315bb6edd30e8
+3	62	8180876616339428	CMakeFiles/test_renamer.dir/tests/test_renamer.c.obj	822a646dc3fe3ef5
+19	718	8180871235777628	CMakeFiles/fuap_core.dir/src/renamer.c.obj	8ab0263068053a60
+718	861	8180871242774484	libfuap_core.a	debf5fc0ec21e1e8
+63	142	8180876616940064	test_renamer.exe	8a2904b9db33bb4e
