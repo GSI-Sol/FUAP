@@ -127,24 +127,6 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
         return result;
     }
 
-    else if (filter.filterMode != FILTER_NOFILTER)
-    {
-        if (filter.extensionCount == 0 || filter.extensionStrings == NULL)
-        {
-            result.resultCode = FILTER_INVALID_INPUT;
-            return result;
-        }
-        
-        for (size_t i =  0; i < filter.extensionCount; i++)
-        {
-            if (filter.extensionStrings[i] == NULL)
-            {
-                result.resultCode = FILTER_INVALID_INPUT;
-                return result;
-            }
-        }
-    }
-
     else if ((filecount == 0))
     {
         result.resultCode = FILTER_EMPTY_INPUT;
@@ -152,6 +134,23 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
 
     else
     {
+        if (filter.filterMode != FILTER_NOFILTER)
+        {
+            if (filter.extensionCount == 0 || filter.extensionStrings == NULL)
+            {
+                result.resultCode = FILTER_INVALID_INPUT;
+                return result;
+            }
+        
+            for (size_t i =  0; i < filter.extensionCount; i++)
+            {
+                if (filter.extensionStrings[i] == NULL)
+                {
+                    result.resultCode = FILTER_INVALID_INPUT;
+                    return result;
+                }
+            }
+        }
         
         result.filenames =  malloc(filecount * sizeof *result.filenames);
 
