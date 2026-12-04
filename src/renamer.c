@@ -159,6 +159,7 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
                     free(result.filenames);
                     result.filenames = NULL;
                     result.resultCode = FILTER_INVALID_INPUT;
+                    result.count = 0;
                     return result;
                 }
 
