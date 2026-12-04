@@ -143,7 +143,7 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
 
     else
     {
-        result.filenames =  malloc(filecount * sizeof(char *));
+        result.filenames =  malloc(filecount * sizeof *result.filenames);
 
         if ((result.filenames == NULL))
         {
@@ -170,7 +170,7 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
 
             if (result.count > 0)
             {
-                const char **resizedFilenamesArray = realloc(result.filenames, result.count * sizeof(char *)); 
+                const char **resizedFilenamesArray = realloc(result.filenames, result.count * sizeof *result.filenames); 
 
                 if (resizedFilenamesArray == NULL)
                 {
@@ -186,7 +186,13 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
                 }
 
             }
-        
+
+            else
+            {
+                free(result.filenames);
+                result.filenames = NULL;
+            }
+            
         }
 
     }
