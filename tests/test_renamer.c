@@ -643,19 +643,22 @@ static void testFilterFilesExcludeNoFileExtension(void)
 
 static void testFilterFilesCompoundExtensions(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "backup.tar.gz",
         "archive.gz",
         "document.tar",
         "photo.jpg"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".gz",
         ".tar.gz"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -674,19 +677,22 @@ static void testFilterFilesCompoundExtensions(void)
 
 static void testFilterFilesCaseInsensitive(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.JPG",
         "image.png",
         "picture.JpG",
         "document.pdf"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         ".PNG"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -706,20 +712,23 @@ static void testFilterFilesCaseInsensitive(void)
 
 static void testFilterFilesDuplicateExtensions(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg",
         "image.png",
         "document.pdf"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         ".JPG",
         ".png",
         ".PNG"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 4,
         .filterMode = FILTER_INCLUDE
@@ -732,6 +741,40 @@ static void testFilterFilesDuplicateExtensions(void)
     CHECK(result.filenames != NULL);
     CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
     CHECK(strcmp(result.filenames[1], "image.png") == 0);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesFilenameIsExtension(void)
+{
+    const char *filenames[] = 
+    {
+        ".jpg",
+        ".png",
+        "photo.jpg"
+    };
+
+    const char *extensions[] = 
+    {
+        ".jpg",
+        ".png"
+    };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 3, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 3);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], ".jpg") == 0);
+    CHECK(strcmp(result.filenames[1], ".png") == 0);
+    CHECK(strcmp(result.filenames[2], "photo.jpg") == 0);
 
     free(result.filenames);
 }
@@ -767,6 +810,7 @@ int main(void)
     testFilterFilesCompoundExtensions();
     testFilterFilesCaseInsensitive();
     testFilterFilesDuplicateExtensions();
+    testFilterFilesFilenameIsExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 

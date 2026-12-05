@@ -1,2 +1,2 @@
-renamer_tests 45 0.000703862
+renamer_tests 47 0.000491026
 ---
