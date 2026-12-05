@@ -58,6 +58,21 @@ static void testValidateFileNoFilter(void)
     CHECK(validateFile("README", filter));
 }
 
+static void testValidateFileLongestExtension(void)
+{
+    const char *extensions[] = { ".gz", ".tar.gz" };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    CHECK(validateFile("backup.tar.gz", filter));
+    CHECK(validateFile("backup.gz", filter));
+    CHECK(!validateFile("backup.tar", filter));
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -65,6 +80,7 @@ int main(void)
     testValidateFileInclude();
     testValidateFileExclude();
     testValidateFileNoFilter();
+    testValidateFileLongestExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
