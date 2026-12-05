@@ -369,7 +369,8 @@ static void testFilterFilesNoFilterEmptyInput(void)
 {
     const char **filenames = NULL;
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = NULL,
         .extensionCount = 0,
         .filterMode = FILTER_NOFILTER
@@ -386,18 +387,21 @@ static void testFilterFilesNoFilterEmptyInput(void)
 
 static void testFilterFilesNoMatches(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "document.pdf",
         "archive.zip",
         "notes.txt"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         ".png"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -408,6 +412,40 @@ static void testFilterFilesNoMatches(void)
     CHECK(result.resultCode == FILTER_SUCCESS);
     CHECK(result.count == 0);
     CHECK(result.filenames == NULL);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesAllMatch(void)
+{
+    const char *filenames[] = 
+    {
+        "photo.jpg",
+        "image.png",
+        "picture.jpg"
+    };
+
+    const char *extensions[] = 
+    {
+        ".jpg",
+        ".png"
+    };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 3, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 3);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
+    CHECK(strcmp(result.filenames[1], "image.png") == 0);
+    CHECK(strcmp(result.filenames[2], "picture.jpg") == 0);
 
     free(result.filenames);
 }
@@ -433,6 +471,7 @@ int main(void)
     testFilterFilesIncludeNullExtensionEntry();
     testFilterFilesNoFilterEmptyInput();
     testFilterFilesNoMatches();
+    testFilterFilesAllMatch();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
