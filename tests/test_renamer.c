@@ -1,6 +1,7 @@
 #include <renamer.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static int testsPassed = 0;
 static int testsFailed = 0;
@@ -13,6 +14,8 @@ static int testsFailed = 0;
         printf("FAIL: %s (line %d)\n", #condition, __LINE__); \
     } \
 } while (0)
+
+//tests for validateFile()
 
 static void testValidateFileInclude(void)
 {
@@ -73,6 +76,40 @@ static void testValidateFileLongestExtension(void)
     CHECK(!validateFile("backup.tar", filter));
 }
 
+//tests for filterFiles()
+
+static void testFilterFilesInclude(void)
+{
+    const char *filenames[] = {
+        "photo.jpg",
+        "document.pdf",
+        "image.png",
+        "archive.zip"
+    };
+
+    const char *extensions[] = { ".jpg", ".png" };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(
+        filenames,
+        4,
+        filter
+    );
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
+    CHECK(strcmp(result.filenames[1], "image.png") == 0);
+
+    free(result.filenames);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -81,6 +118,8 @@ int main(void)
     testValidateFileExclude();
     testValidateFileNoFilter();
     testValidateFileLongestExtension();
+
+    testFilterFilesInclude();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
