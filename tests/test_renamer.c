@@ -29,11 +29,27 @@ static void testValidateFileInclude(void)
     CHECK(!validateFile("document.pdf", filter));
 }
 
+static void testValidateFileExclude(void)
+{
+    const char *extensions[] = { ".jpg", ".png" };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_EXCLUDE
+    };
+
+    CHECK(!validateFile("photo.jpg", filter));
+    CHECK(!validateFile("image.PNG", filter));
+    CHECK(validateFile("document.pdf", filter));
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
 
     testValidateFileInclude();
+    testValidateFileExclude();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
