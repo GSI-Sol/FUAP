@@ -546,17 +546,20 @@ static void testFilterFilesInvalidFilterMode(void)
 
 static void testFilterFilesNoFilterIgnoresExtensions(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg",
         "document.pdf"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         NULL
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_NOFILTER
@@ -569,6 +572,71 @@ static void testFilterFilesNoFilterIgnoresExtensions(void)
     CHECK(result.filenames != NULL);
     CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
     CHECK(strcmp(result.filenames[1], "document.pdf") == 0);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesIncludeNoFileExtension(void)
+{
+    const char *filenames[] = 
+    {
+        "README",
+        "LICENSE",
+        "photo.jpg"
+    };
+
+    const char *extensions[] = 
+    {
+        ".jpg",
+        ".png"
+    };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 3, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesExcludeNoFileExtension(void)
+{
+    const char *filenames[] = 
+    {
+        "README",
+        "LICENSE",
+        "photo.jpg"
+    };
+
+    const char *extensions[] = 
+    {
+        ".jpg",
+        ".png"
+    };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_EXCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 3, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "README") == 0);
+    CHECK(strcmp(result.filenames[1], "LICENSE") == 0);
 
     free(result.filenames);
 }
@@ -599,6 +667,8 @@ int main(void)
     testFilterFilesExcludeNoMatches();
     testFilterFilesInvalidFilterMode();
     testFilterFilesNoFilterIgnoresExtensions();
+    testFilterFilesIncludeNoFileExtension();
+    testFilterFilesExcludeNoFileExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
