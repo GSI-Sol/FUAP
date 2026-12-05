@@ -781,18 +781,21 @@ static void testFilterFilesFilenameIsExtension(void)
 
 static void testFilterFilesTrailingDot(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "README.",
         "document",
         "photo.jpg"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         ".png"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -804,6 +807,39 @@ static void testFilterFilesTrailingDot(void)
     CHECK(result.count == 1);
     CHECK(result.filenames != NULL);
     CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesMultipleDots(void)
+{
+    const char *filenames[] = 
+    {
+        "report.final.draft.txt",
+        "backup.old.version.zip",
+        "photo.final.jpg"
+    };
+
+    const char *extensions[] = 
+    {
+        ".txt",
+        ".jpg"
+    };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 3, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "report.final.draft.txt") == 0);
+    CHECK(strcmp(result.filenames[1], "photo.final.jpg") == 0);
 
     free(result.filenames);
 }
@@ -841,6 +877,7 @@ int main(void)
     testFilterFilesDuplicateExtensions();
     testFilterFilesFilenameIsExtension();
     testFilterFilesTrailingDot();
+    testFilterFilesMultipleDots();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
