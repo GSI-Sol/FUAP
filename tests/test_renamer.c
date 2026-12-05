@@ -334,6 +334,33 @@ static void testFilterFilesIncludeNullExtensionArray(void)
     free(result.filenames);
 }
 
+static void testFilterFilesIncludeNullExtensionEntry(void)
+{
+    const char *filenames[] = {
+        "photo.jpg",
+        "document.pdf"
+    };
+
+    const char *extensions[] = {
+        ".jpg",
+        NULL
+    };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 2, filter);
+
+    CHECK(result.resultCode == FILTER_INVALID_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
+
+    free(result.filenames);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -352,6 +379,7 @@ int main(void)
     testFilterFilesIncludeNoExtensions();
     testFilterFilesExcludeNoExtensions();
     testFilterFilesIncludeNullExtensionArray();
+    testFilterFilesIncludeNullExtensionEntry();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
