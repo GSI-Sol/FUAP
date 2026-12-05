@@ -21,7 +21,8 @@ static void testValidateFileInclude(void)
 {
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -36,7 +37,8 @@ static void testValidateFileExclude(void)
 {
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_EXCLUDE
@@ -49,7 +51,8 @@ static void testValidateFileExclude(void)
 
 static void testValidateFileNoFilter(void)
 {
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = NULL,
         .extensionCount = 0,
         .filterMode = FILTER_NOFILTER
@@ -65,7 +68,8 @@ static void testValidateFileLongestExtension(void)
 {
     const char *extensions[] = { ".gz", ".tar.gz" };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -80,7 +84,8 @@ static void testValidateFileLongestExtension(void)
 
 static void testFilterFilesInclude(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg",
         "document.pdf",
         "image.png",
@@ -89,23 +94,58 @@ static void testFilterFilesInclude(void)
 
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
     };
 
     FileFilterResult result = filterFiles(
-        filenames,
-        4,
-        filter
-    );
+                                            filenames,
+                                            4,
+                                            filter
+                                          );
 
     CHECK(result.resultCode == FILTER_SUCCESS);
     CHECK(result.count == 2);
     CHECK(result.filenames != NULL);
     CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
     CHECK(strcmp(result.filenames[1], "image.png") == 0);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesExclude(void)
+{
+    const char *filenames[] = 
+    {
+        "photo.jpg",
+        "document.pdf",
+        "image.png",
+        "archive.zip"
+    };
+
+    const char *extensions[] = { ".jpg", ".png" };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_EXCLUDE
+    };
+
+    FileFilterResult result = filterFiles(
+                                filenames,
+                                4,
+                                filter
+                              );
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "document.pdf") == 0);
+    CHECK(strcmp(result.filenames[1], "archive.zip") == 0);
 
     free(result.filenames);
 }
@@ -120,6 +160,7 @@ int main(void)
     testValidateFileLongestExtension();
 
     testFilterFilesInclude();
+    testFilterFilesExclude();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
