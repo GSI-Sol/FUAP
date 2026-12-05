@@ -121,6 +121,12 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
         return result;
     }
 
+    else if (filter.filterMode != FILTER_NOFILTER && filter.filterMode != FILTER_INCLUDE && filter.filterMode != FILTER_EXCLUDE)
+    {
+        result.resultCode = FILTER_INVALID_INPUT;
+        return result;
+    }
+
     else if (filter.filterMode != FILTER_NOFILTER && filter.extensionCount > 0 && filter.extensionStrings == NULL)
     {
         result.resultCode = FILTER_INVALID_INPUT;
