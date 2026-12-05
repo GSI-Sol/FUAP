@@ -876,6 +876,36 @@ static void testFilterFilesFilenameShorterThanExtension(void)
     free(result.filenames);
 }
 
+static void testFilterFilesSingleExtension(void)
+{
+    const char *filenames[] = {
+        "photo.jpg",
+        "document.pdf",
+        "image.JPG",
+        "archive.zip"
+    };
+
+    const char *extensions[] = {
+        ".jpg"
+    };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 1,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 4, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
+    CHECK(strcmp(result.filenames[1], "image.JPG") == 0);
+
+    free(result.filenames);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -911,6 +941,7 @@ int main(void)
     testFilterFilesTrailingDot();
     testFilterFilesMultipleDots();
     testFilterFilesFilenameShorterThanExtension();
+    testFilterFilesSingleExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
