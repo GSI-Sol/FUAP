@@ -136,10 +136,10 @@ static void testFilterFilesExclude(void)
     };
 
     FileFilterResult result = filterFiles(
-                                filenames,
-                                4,
-                                filter
-                              );
+                                            filenames,
+                                            4,
+                                            filter
+                                         );
 
     CHECK(result.resultCode == FILTER_SUCCESS);
     CHECK(result.count == 2);
@@ -152,24 +152,26 @@ static void testFilterFilesExclude(void)
 
 static void testFilterFilesNoFilter(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg",
         "document.pdf",
         "archive.tar.gz",
         "README"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = NULL,
         .extensionCount = 0,
         .filterMode = FILTER_NOFILTER
     };
 
     FileFilterResult result = filterFiles(
-        filenames,
-        4,
-        filter
-    );
+                                            filenames,
+                                            4,
+                                            filter
+                                         );
 
     CHECK(result.resultCode == FILTER_SUCCESS);
     CHECK(result.count == 4);
@@ -189,19 +191,44 @@ static void testFilterFilesEmptyInput(void)
 
     const char *extensions[] = { ".jpg" };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 1,
         .filterMode = FILTER_INCLUDE
     };
 
     FileFilterResult result = filterFiles(
-        filenames,
-        0,
-        filter
-    );
+                                            filenames,
+                                            0,
+                                            filter
+                                         );
 
     CHECK(result.resultCode == FILTER_EMPTY_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
+}
+
+static void testFilterFilesNullFilenameArray(void)
+{
+    const char **filenames = NULL;
+
+    const char *extensions[] = { ".jpg" };
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 1,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(
+                                            filenames,
+                                            2,
+                                            filter
+                                         );
+
+    CHECK(result.resultCode == FILTER_INVALID_INPUT);
     CHECK(result.count == 0);
     CHECK(result.filenames == NULL);
 }
@@ -219,6 +246,7 @@ int main(void)
     testFilterFilesExclude();
     testFilterFilesNoFilter();
     testFilterFilesEmptyInput();
+    testFilterFilesNullFilenameArray();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
