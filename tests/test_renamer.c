@@ -209,7 +209,7 @@ static void testFilterFilesEmptyInput(void)
     CHECK(result.filenames == NULL);
 }
 
-static void testFilterFilesNullFilenameArray(void)
+static void testFilterFilesNullFilenameArrayPositiveCount(void)
 {
     const char **filenames = NULL;
 
@@ -246,7 +246,7 @@ int main(void)
     testFilterFilesExclude();
     testFilterFilesNoFilter();
     testFilterFilesEmptyInput();
-    testFilterFilesNullFilenameArray();
+    testFilterFilesNullFilenameArrayPositiveCount();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
