@@ -33,3 +33,7 @@
 240	331	8181760649472333	fuap.exe	f9e3cb427fa2ed25
 15	100	8181760960104384	CMakeFiles/test_renamer.dir/tests/test_renamer.c.obj	822a646dc3fe3ef5
 100	178	8181760960953767	test_renamer.exe	8a2904b9db33bb4e
+16	101	8181766163628677	CMakeFiles/test_renamer.dir/tests/test_renamer.c.obj	822a646dc3fe3ef5
+101	180	8181766164485411	test_renamer.exe	8a2904b9db33bb4e
+16	102	8181767089941587	CMakeFiles/test_renamer.dir/tests/test_renamer.c.obj	822a646dc3fe3ef5
+103	182	8181767090803955	test_renamer.exe	8a2904b9db33bb4e
