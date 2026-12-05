@@ -641,6 +641,37 @@ static void testFilterFilesExcludeNoFileExtension(void)
     free(result.filenames);
 }
 
+static void testFilterFilesCompoundExtensions(void)
+{
+    const char *filenames[] = {
+        "backup.tar.gz",
+        "archive.gz",
+        "document.tar",
+        "photo.jpg"
+    };
+
+    const char *extensions[] = {
+        ".gz",
+        ".tar.gz"
+    };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 4, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 2);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "backup.tar.gz") == 0);
+    CHECK(strcmp(result.filenames[1], "archive.gz") == 0);
+
+    free(result.filenames);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -669,6 +700,7 @@ int main(void)
     testFilterFilesNoFilterIgnoresExtensions();
     testFilterFilesIncludeNoFileExtension();
     testFilterFilesExcludeNoFileExtension();
+    testFilterFilesCompoundExtensions();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 

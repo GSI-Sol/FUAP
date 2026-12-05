@@ -1,23 +1,23 @@
-Start testing: Dec 05 07:35 Eastern Standard Time
+Start testing: Dec 05 07:38 Eastern Standard Time
 ----------------------------------------------------------
 1/1 Testing: renamer_tests
 1/1 Test: renamer_tests
 Command: "C:/Users/Shadowfax/Documents/GitHub/FUAP/build/test_renamer.exe"
 Directory: C:/Users/Shadowfax/Documents/GitHub/FUAP/build
-"renamer_tests" start time: Dec 05 07:35 Eastern Standard Time
+"renamer_tests" start time: Dec 05 07:38 Eastern Standard Time
 Output:
 ----------------------------------------------------------
 TESTING FUAP RENAMER MODULE: 
 
-Results: 89 passed, 0 failed
-Tests passed: 89
+Results: 94 passed, 0 failed
+Tests passed: 94
 Tests failed: 0
 <end of output>
 Test time =   0.03 sec
 ----------------------------------------------------------
 Test Passed.
-"renamer_tests" end time: Dec 05 07:35 Eastern Standard Time
+"renamer_tests" end time: Dec 05 07:38 Eastern Standard Time
 "renamer_tests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Dec 05 07:35 Eastern Standard Time
+End testing: Dec 05 07:38 Eastern Standard Time
