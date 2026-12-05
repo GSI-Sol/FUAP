@@ -44,12 +44,27 @@ static void testValidateFileExclude(void)
     CHECK(validateFile("document.pdf", filter));
 }
 
+static void testValidateFileNoFilter(void)
+{
+    struct FileExtensionFilter filter = {
+        .extensionStrings = NULL,
+        .extensionCount = 0,
+        .filterMode = FILTER_NOFILTER
+    };
+
+    CHECK(validateFile("photo.jpg", filter));
+    CHECK(validateFile("document.pdf", filter));
+    CHECK(validateFile("archive.tar.gz", filter));
+    CHECK(validateFile("README", filter));
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
 
     testValidateFileInclude();
     testValidateFileExclude();
+    testValidateFileNoFilter();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
