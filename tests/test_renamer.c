@@ -314,12 +314,14 @@ static void testFilterFilesExcludeNoExtensions(void)
 
 static void testFilterFilesIncludeNullExtensionArray(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg",
         "document.pdf"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = NULL,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -341,12 +343,14 @@ static void testFilterFilesIncludeNullExtensionEntry(void)
         "document.pdf"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg",
         NULL
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 2,
         .filterMode = FILTER_INCLUDE
@@ -355,6 +359,25 @@ static void testFilterFilesIncludeNullExtensionEntry(void)
     FileFilterResult result = filterFiles(filenames, 2, filter);
 
     CHECK(result.resultCode == FILTER_INVALID_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
+
+    free(result.filenames);
+}
+
+static void testFilterFilesNoFilterEmptyInput(void)
+{
+    const char **filenames = NULL;
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = NULL,
+        .extensionCount = 0,
+        .filterMode = FILTER_NOFILTER
+    };
+
+    FileFilterResult result = filterFiles(filenames, 0, filter);
+
+    CHECK(result.resultCode == FILTER_EMPTY_INPUT);
     CHECK(result.count == 0);
     CHECK(result.filenames == NULL);
 
@@ -380,6 +403,7 @@ int main(void)
     testFilterFilesExcludeNoExtensions();
     testFilterFilesIncludeNullExtensionArray();
     testFilterFilesIncludeNullExtensionEntry();
+    testFilterFilesNoFilterEmptyInput();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
