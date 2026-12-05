@@ -672,6 +672,38 @@ static void testFilterFilesCompoundExtensions(void)
     free(result.filenames);
 }
 
+static void testFilterFilesCaseInsensitive(void)
+{
+    const char *filenames[] = {
+        "photo.JPG",
+        "image.png",
+        "picture.JpG",
+        "document.pdf"
+    };
+
+    const char *extensions[] = {
+        ".jpg",
+        ".PNG"
+    };
+
+    struct FileExtensionFilter filter = {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 4, filter);
+
+    CHECK(result.resultCode == FILTER_SUCCESS);
+    CHECK(result.count == 3);
+    CHECK(result.filenames != NULL);
+    CHECK(strcmp(result.filenames[0], "photo.JPG") == 0);
+    CHECK(strcmp(result.filenames[1], "image.png") == 0);
+    CHECK(strcmp(result.filenames[2], "picture.JpG") == 0);
+
+    free(result.filenames);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -701,6 +733,7 @@ int main(void)
     testFilterFilesIncludeNoFileExtension();
     testFilterFilesExcludeNoFileExtension();
     testFilterFilesCompoundExtensions();
+    testFilterFilesCaseInsensitive();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
