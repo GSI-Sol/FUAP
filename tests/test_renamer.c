@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdint.h>
 
 static int testsPassed = 0;
 static int testsFailed = 0;
@@ -959,15 +960,18 @@ static void testFilterFilesExcludeSingleFilename(void)
 
 static void testFilterFilesIncludeSingleFilename(void)
 {
-    const char *filenames[] = {
+    const char *filenames[] = 
+    {
         "photo.jpg"
     };
 
-    const char *extensions[] = {
+    const char *extensions[] = 
+    {
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = {
+    struct FileExtensionFilter filter = 
+    {
         .extensionStrings = extensions,
         .extensionCount = 1,
         .filterMode = FILTER_INCLUDE
@@ -981,6 +985,28 @@ static void testFilterFilesIncludeSingleFilename(void)
     CHECK(strcmp(result.filenames[0], "photo.jpg") == 0);
 
     free(result.filenames);
+}
+static void testFilterFilesAllocationOverflow(void)
+{
+    const char *filenames[] = {"example.txt"};
+
+    struct FileExtensionFilter filter = 
+    {
+        .extensionStrings = NULL,
+        .extensionCount = 0,
+        .filterMode = FILTER_NOFILTER
+    };
+
+    FileFilterResult result = filterFiles
+    (
+        filenames,
+        SIZE_MAX / sizeof(const char *) + 1,
+        filter
+    );
+
+    CHECK(result.resultCode == FILTER_INVALID_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
 }
 
 int main(void)
@@ -1022,7 +1048,8 @@ int main(void)
     testFilterFilesNoFilterSingleFilename();
     testFilterFilesExcludeSingleFilename();
     testFilterFilesIncludeSingleFilename();
-    
+    testFilterFilesAllocationOverflow();
+
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
     printf("Tests passed: %d\n", testsPassed);
