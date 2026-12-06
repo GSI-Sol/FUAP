@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
     
@@ -131,6 +132,11 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, str
     {
         result.resultCode = FILTER_INVALID_INPUT;
         return result;
+    }
+
+    else if (filecount > SIZE_MAX / sizeof *result.filenames)
+    {
+        result.resultCode = FILTER_INVALID_INPUT;
     }
 
     else if ((filecount == 0))

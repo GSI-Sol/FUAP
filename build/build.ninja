@@ -46,7 +46,7 @@ build cmake_object_order_depends_target_fuap_core: phony || .
 
 build CMakeFiles/fuap_core.dir/src/renamer.c.obj: C_COMPILER__fuap_core_unscanned_ C$:/Users/Shadowfax/Documents/GitHub/FUAP/src/renamer.c || cmake_object_order_depends_target_fuap_core
   DEP_FILE = CMakeFiles\fuap_core.dir\src\renamer.c.obj.d
-  FLAGS = -std=c17
+  FLAGS = -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow
   INCLUDES = -IC:/Users/Shadowfax/Documents/GitHub/FUAP/include
   OBJECT_DIR = CMakeFiles\fuap_core.dir
   OBJECT_FILE_DIR = CMakeFiles\fuap_core.dir\src
@@ -79,7 +79,7 @@ build cmake_object_order_depends_target_fuap: phony || cmake_object_order_depend
 
 build CMakeFiles/fuap.dir/src/main.c.obj: C_COMPILER__fuap_unscanned_ C$:/Users/Shadowfax/Documents/GitHub/FUAP/src/main.c || cmake_object_order_depends_target_fuap
   DEP_FILE = CMakeFiles\fuap.dir\src\main.c.obj.d
-  FLAGS = -std=c17
+  FLAGS = -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow
   INCLUDES = -IC:/Users/Shadowfax/Documents/GitHub/FUAP/include
   OBJECT_DIR = CMakeFiles\fuap.dir
   OBJECT_FILE_DIR = CMakeFiles\fuap.dir\src
@@ -282,7 +282,7 @@ build cmake_object_order_depends_target_test_renamer: phony || cmake_object_orde
 
 build CMakeFiles/test_renamer.dir/tests/test_renamer.c.obj: C_COMPILER__test_renamer_unscanned_ C$:/Users/Shadowfax/Documents/GitHub/FUAP/tests/test_renamer.c || cmake_object_order_depends_target_test_renamer
   DEP_FILE = CMakeFiles\test_renamer.dir\tests\test_renamer.c.obj.d
-  FLAGS = -std=c17
+  FLAGS = -std=c17 -Wall -Wextra -Wpedantic -Wconversion -Wshadow
   INCLUDES = -IC:/Users/Shadowfax/Documents/GitHub/FUAP/include
   OBJECT_DIR = CMakeFiles\test_renamer.dir
   OBJECT_FILE_DIR = CMakeFiles\test_renamer.dir\tests
