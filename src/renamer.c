@@ -61,6 +61,9 @@ static void sortArrayOfStringsByLength(const char **arr, size_t count)
     qsort(arr, count, sizeof(char *), compareLengthDesc);
 }
 
+static char *prependPrefix(const char *filename, const char *prefix);
+static char *appendSuffix(const char *filename, const char *suffix);
+
 bool validateFile(const char *filename, struct FileExtensionFilter filter)
 { 
     if (!filename)
