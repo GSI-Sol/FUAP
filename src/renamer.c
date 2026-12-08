@@ -61,8 +61,36 @@ static void sortArrayOfStringsByLength(const char **arr, size_t count)
     qsort(arr, count, sizeof(char *), compareLengthDesc);
 }
 
-static char *prependPrefix(const char *filename, const char *prefix);
-static char *appendSuffix(const char *filename, const char *suffix);
+static char *prependPrefix(const char *filename, const char *prefix)
+{
+    if (!filename || !prefix)
+    {
+        return NULL;
+    }
+
+    size_t filenameLength = strlen(filename);
+    size_t prefixLength = strlen(prefix);
+
+    if (prefixLength > SIZE_MAX - filenameLength - 1)
+    {
+        return NULL;
+    }
+
+    size_t newFilenameLength = filenameLength + prefixLength;
+
+    char *newFilename = malloc(newFilenameLength + 1);
+    if (!newFilename) 
+    {
+        return NULL;
+    }
+
+    strcpy(newFilename, prefix);
+    strcat(newFilename, filename);
+
+    return newFilename;
+}
+
+//static char *appendSuffix(const char *filename, const char *suffix);
 
 bool validateFile(const char *filename, struct FileExtensionFilter filter)
 { 
