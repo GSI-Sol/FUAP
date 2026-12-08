@@ -90,7 +90,57 @@ static char *prependPrefix(const char *filename, const char *prefix)
     return newFilename;
 }
 
-//static char *appendSuffix(const char *filename, const char *suffix);
+static char *appendSuffix(const char *filename, const char *suffix)
+{
+    if (!filename || !suffix)
+    {
+        return NULL;
+    }
+
+    size_t filenameLength = strlen(filename);
+    size_t suffixLength = strlen(suffix);
+
+    if (suffixLength > SIZE_MAX - filenameLength - 1)
+    {
+        return NULL;
+    }
+
+    size_t newFilenameLength = filenameLength + suffixLength;
+
+    char *newFilename = malloc(newFilenameLength + 1);
+    if (!newFilename)
+    {
+        return NULL;
+    }
+
+    const char *dot = strrchr(filename, '.');
+
+    //Default insertion position is the end of the filename.
+    size_t insertionPosition = filenameLength;
+
+    //Only treat the dot as an extension separator when it is neither the first nor the last character.
+    if (dot && dot != filename && *(dot + 1) != '\0')
+    {
+        //Calculate the position of the dot relative to filename.
+        insertionPosition = (size_t)(dot - filename);
+    }
+
+    //Copy everything before the insertion position.
+    memcpy(newFilename, filename, insertionPosition);
+
+    //Copy the suffix immediately after that portion.
+    memcpy(newFilename + insertionPosition, suffix, suffixLength);
+
+    //Copy the rest of the original filename, including the dot.
+    // The +1 also copies the terminating '\0'.
+    memcpy(
+        newFilename + insertionPosition + suffixLength,
+        filename + insertionPosition,
+        filenameLength - insertionPosition + 1
+    );
+
+    return newFilename;
+}
 
 bool validateFile(const char *filename, struct FileExtensionFilter filter)
 { 
