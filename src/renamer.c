@@ -187,9 +187,30 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
 
 }
 
-enum RenameStatus renameFile(const char *workingDirectory, const char *filename, const char *text, enum RenameOperation operation, bool overwrite)
+static enum RenameStatus renameFile(const char *workingDirectory, const char *filename, const char *text, enum RenameOperation operation, bool overwrite)
 {
+    if (!workingDirectory || strlen(workingDirectory) == 0 || !filename || strlen(filename) == 0 || !text || strlen(text) == 0)
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (operation != RENAME_PREPEND_PREFIX && operation != RENAME_APPEND_SUFFIX)
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (strlen(workingDirectory) > SIZE_MAX - strlen(filename) - 2)
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (strlen(filename) > SIZE_MAX - strlen(text) - 1)
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
     
+
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
