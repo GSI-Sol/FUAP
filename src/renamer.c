@@ -187,6 +187,11 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
 
 }
 
+enum RenameStatus renameFile(const char *workingDirectory, const char *filename, const char *text, enum RenameOperation operation, bool overwrite)
+{
+    
+}
+
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
 {
     FileFilterResult result = {

@@ -4,26 +4,46 @@
 #include <stddef.h>
 #include <stdbool.h>
 
-enum FileFilterMode {
+enum FileFilterMode 
+{
     FILTER_INCLUDE,
     FILTER_EXCLUDE,
     FILTER_NOFILTER
 };
 
-enum FileFilterStatus {
+enum FileFilterStatus 
+{
     FILTER_SUCCESS,
     FILTER_EMPTY_INPUT,
     FILTER_INVALID_INPUT,
     FILTER_MEMORY_ERROR
 };
 
-struct FileExtensionFilter {
+enum RenameOperation 
+{
+    RENAME_PREPEND_PREFIX,
+    RENAME_APPEND_SUFFIX
+};
+
+enum RenameStatus 
+{
+    RENAME_SUCCESS,
+    RENAME_INVALID_INPUT,
+    RENAME_MEMORY_ERROR,
+    RENAME_SOURCE_NOT_FOUND,
+    RENAME_DESTINATION_EXISTS,
+    RENAME_FILESYSTEM_ERROR
+};
+
+struct FileExtensionFilter 
+{
     const char **extensionStrings;
     size_t extensionCount;
     enum FileFilterMode filterMode;
 };
 
-typedef struct {
+typedef struct 
+{
     const char **filenames;
     size_t count;
     enum FileFilterStatus resultCode;
