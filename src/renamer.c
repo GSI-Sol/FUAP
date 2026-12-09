@@ -4,13 +4,22 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <sys/stat.h> 
 
-static bool stringsEqualIgnoreCase(const char *s1, const char *s2) {
+static bool filepathExists(char *filename) 
+{
+  struct _stat64i32  buffer;   
+  return (stat (filename, &buffer) == 0);
+}
+
+static bool stringsEqualIgnoreCase(const char *s1, const char *s2) 
+{
     
     if (!s1 || !s2)
     {
         return false;
     }
+
 
     while (*s1 && *s2) 
     {
@@ -209,8 +218,82 @@ static enum RenameStatus renameFile(const char *workingDirectory, const char *fi
         return RENAME_INVALID_INPUT;
     }
 
-    
+    char *newFilename = prependPrefix(filename, text);
 
+    switch (operation) 
+    {
+        case RENAME_PREPEND_PREFIX:
+        {
+            if (!newFilename)
+            {
+                return RENAME_MEMORY_ERROR;
+            }
+        }
+        case RENAME_APPEND_SUFFIX:
+        {
+            char *newFilename = appendSuffix(filename, text);
+            if (!newFilename)
+            {
+                return RENAME_MEMORY_ERROR;
+            }
+        }
+    }
+
+        char *oldFilePath = malloc(strlen(workingDirectory) + strlen(filename) + 2);
+        char *newFilePath = malloc(strlen(workingDirectory) + strlen(newFilename) + 2);
+
+        if (!oldFilePath || !newFilePath)
+        {
+            free(newFilename);
+            free(oldFilePath);
+            free(newFilePath);
+            
+            return RENAME_MEMORY_ERROR;
+
+        }
+
+        if (!filepathExists(oldFilePath))
+        {
+
+            free(newFilename);
+            free(oldFilePath);
+            free(newFilePath);
+            
+            return RENAME_SOURCE_NOT_FOUND;
+        }
+
+        if (filepathExists(newFilePath))
+        {
+            if (!overwrite)
+            {
+                free(newFilename);
+                free(oldFilePath);
+                free(newFilePath);
+
+                return RENAME_DESTINATION_EXISTS;
+            }
+            
+            else
+            {
+                remove(newFilePath);
+            }
+        }
+
+        int renameResult = rename(oldFilePath, newFilePath);
+
+        free(newFilename);
+        free(oldFilePath);
+        free(newFilePath);
+
+        if (renameResult == 0)
+        {
+            return RENAME_SUCCESS;
+        }
+        
+        else
+        {
+            return RENAME_FILESYSTEM_ERROR;
+        }
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
