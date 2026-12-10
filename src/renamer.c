@@ -6,9 +6,12 @@
 #include <stdint.h>
 #include <sys/stat.h> 
 
-static bool filepathExists(char *filename) 
-{
-  struct _stat64i32  buffer;   
+static bool filepathExists(const char *filename) 
+{ 
+  struct stat buffer;   
+
+  // TODO: distinguish regular files from directories and other filesystem objects.
+
   return (stat (filename, &buffer) == 0);
 }
 
@@ -198,102 +201,129 @@ bool validateFile(const char *filename, struct FileExtensionFilter filter)
 
 static enum RenameStatus renameFile(const char *workingDirectory, const char *filename, const char *text, enum RenameOperation operation, bool overwrite)
 {
+    size_t workingDirectoryLength = 0;
+    size_t filenameLength = 0;
+    size_t textLength = 0;
+
     if (!workingDirectory || strlen(workingDirectory) == 0 || !filename || strlen(filename) == 0 || !text || strlen(text) == 0)
     {
         return RENAME_INVALID_INPUT;
     }
 
+    else
+    {
+        workingDirectoryLength = strlen(workingDirectory);
+        filenameLength = strlen(filename);
+        textLength = strlen(text);
+    }
+    
     if (operation != RENAME_PREPEND_PREFIX && operation != RENAME_APPEND_SUFFIX)
     {
         return RENAME_INVALID_INPUT;
     }
 
-    if (strlen(workingDirectory) > SIZE_MAX - strlen(filename) - 2)
+    if (workingDirectoryLength > SIZE_MAX - filenameLength - 2)
     {
         return RENAME_INVALID_INPUT;
     }
 
-    if (strlen(filename) > SIZE_MAX - strlen(text) - 1)
+    if (filenameLength > SIZE_MAX - textLength - 1)
     {
         return RENAME_INVALID_INPUT;
     }
 
-    char *newFilename = prependPrefix(filename, text);
+    char *newFilename = NULL;
 
     switch (operation) 
     {
         case RENAME_PREPEND_PREFIX:
         {
+            newFilename = prependPrefix(filename, text);
+
             if (!newFilename)
             {
                 return RENAME_MEMORY_ERROR;
             }
+
+            break;
         }
         case RENAME_APPEND_SUFFIX:
         {
-            char *newFilename = appendSuffix(filename, text);
+            newFilename = appendSuffix(filename, text);
             if (!newFilename)
             {
                 return RENAME_MEMORY_ERROR;
             }
+
+            break;
         }
     }
 
-        char *oldFilePath = malloc(strlen(workingDirectory) + strlen(filename) + 2);
-        char *newFilePath = malloc(strlen(workingDirectory) + strlen(newFilename) + 2);
-
-        if (!oldFilePath || !newFilePath)
-        {
-            free(newFilename);
-            free(oldFilePath);
-            free(newFilePath);
-            
-            return RENAME_MEMORY_ERROR;
-
-        }
-
-        if (!filepathExists(oldFilePath))
-        {
-
-            free(newFilename);
-            free(oldFilePath);
-            free(newFilePath);
-            
-            return RENAME_SOURCE_NOT_FOUND;
-        }
-
-        if (filepathExists(newFilePath))
-        {
-            if (!overwrite)
-            {
-                free(newFilename);
-                free(oldFilePath);
-                free(newFilePath);
-
-                return RENAME_DESTINATION_EXISTS;
-            }
-            
-            else
-            {
-                remove(newFilePath);
-            }
-        }
-
-        int renameResult = rename(oldFilePath, newFilePath);
-
+    size_t newFilenameLength = strlen(newFilename);
+    if (workingDirectoryLength > SIZE_MAX - newFilenameLength - 2)
+    {
+        free(newFilename);
+        return RENAME_INVALID_INPUT;
+    }
+    
+    size_t oldFilePathLength = workingDirectoryLength + filenameLength +2;
+    size_t newFilePathLength = workingDirectoryLength + newFilenameLength +2;
+    char *oldFilePath = malloc(oldFilePathLength);
+    char *newFilePath = malloc(newFilePathLength);
+    if (!oldFilePath || !newFilePath)
+    {
         free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-
-        if (renameResult == 0)
-        {
-            return RENAME_SUCCESS;
-        }
         
-        else
-        {
-            return RENAME_FILESYSTEM_ERROR;
-        }
+        return RENAME_MEMORY_ERROR;
+    }
+    int oldPathResult = snprintf(oldFilePath, oldFilePathLength, "%s/%s", workingDirectory, filename);
+    int newPathResult = snprintf(newFilePath, newFilePathLength, "%s/%s", workingDirectory, newFilename);
+    if (oldPathResult < 0 || newPathResult < 0)
+    {
+        free(newFilename);
+        free(oldFilePath);
+        free(newFilePath);
+        
+        return RENAME_FILESYSTEM_ERROR;
+    }
+    if ((size_t)oldPathResult >= oldFilePathLength || (size_t)newPathResult >= newFilePathLength)
+    {
+        free(newFilename);
+        free(oldFilePath);
+        free(newFilePath);
+        
+        return RENAME_TRUNCATED_FILEPATH;
+    }
+    if (!filepathExists(oldFilePath))
+    {
+        free(newFilename);
+        free(oldFilePath);
+        free(newFilePath);
+        
+        return RENAME_SOURCE_NOT_FOUND;
+    }
+    if (filepathExists(newFilePath) && !overwrite)
+    {
+        free(newFilename);
+        free(oldFilePath);
+        free(newFilePath);
+        return RENAME_DESTINATION_EXISTS;
+    }
+    int renameResult = rename(oldFilePath, newFilePath);
+    free(newFilename);
+    free(oldFilePath);
+    free(newFilePath);
+    if (renameResult == 0)
+    {
+        return RENAME_SUCCESS;
+    }
+    
+    else
+    {
+        return RENAME_FILESYSTEM_ERROR;
+    }
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
