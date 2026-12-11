@@ -54,6 +54,21 @@ static bool endsWithString(const char *filename, const char *target)
 
 }
 
+static bool isEmptyOrWhitespace(const char *str) {
+    if (str == NULL) {
+        return true;
+    }
+
+    while (*str != '\0') {
+        if (!isspace((unsigned char)*str)) {
+            return false;
+        }
+        str++;
+    }
+
+    return true;
+}
+
 static int compareLengthDesc(const void *a, const void *b) 
 {
     const char *str1 = *(const char * const *)a;
@@ -228,6 +243,21 @@ static enum RenameStatus renameFile(const char *workingDirectory, const char *fi
     }
 
     if (filenameLength > SIZE_MAX - textLength - 1)
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (stringsEqualIgnoreCase(filename, ".") || stringsEqualIgnoreCase(filename, ".."))
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (strchr(filename, '/') != NULL || strchr(filename, '\\') != NULL || strchr(text, '/') != NULL || strchr(text, '\\') != NULL || strchr(filename, ':') != NULL || strchr(text, ':') != NULL )
+    {
+        return RENAME_INVALID_INPUT;
+    }
+
+    if (isEmptyOrWhitespace(filename))
     {
         return RENAME_INVALID_INPUT;
     }
