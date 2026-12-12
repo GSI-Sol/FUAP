@@ -169,7 +169,7 @@ static char *appendSuffix(const char *filename, const char *suffix)
     return newFilename;
 }
 
-bool validateFile(const char *filename, struct FileExtensionFilter filter)
+bool validateFile(const char *filename, FileExtensionFilter filter)
 { 
     if (!filename)
     {
@@ -356,7 +356,7 @@ static enum RenameStatus renameFile(const char *workingDirectory, const char *fi
     }
 }
 
-FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter)
+FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
 {
     FileFilterResult result = {
                                 .count = 0,

@@ -22,7 +22,7 @@ static void testValidateFileInclude(void)
 {
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -38,7 +38,7 @@ static void testValidateFileExclude(void)
 {
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -52,7 +52,7 @@ static void testValidateFileExclude(void)
 
 static void testValidateFileNoFilter(void)
 {
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,
@@ -69,7 +69,7 @@ static void testValidateFileLongestExtension(void)
 {
     const char *extensions[] = { ".gz", ".tar.gz" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -95,7 +95,7 @@ static void testFilterFilesInclude(void)
 
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -129,7 +129,7 @@ static void testFilterFilesExclude(void)
 
     const char *extensions[] = { ".jpg", ".png" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -161,7 +161,7 @@ static void testFilterFilesNoFilter(void)
         "README"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,
@@ -192,7 +192,7 @@ static void testFilterFilesEmptyInput(void)
 
     const char *extensions[] = { ".jpg" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -216,7 +216,7 @@ static void testFilterFilesNullFilenameArrayPositiveCount(void)
 
     const char *extensions[] = { ".jpg" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -245,7 +245,7 @@ static void testFilterFilesNullFilenameEntry(void)
 
     const char *extensions[] = { ".jpg" };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -273,7 +273,7 @@ static void testFilterFilesIncludeNoExtensions(void)
         "document.pdf"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,
@@ -297,7 +297,7 @@ static void testFilterFilesExcludeNoExtensions(void)
         "document.pdf"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,
@@ -321,7 +321,7 @@ static void testFilterFilesIncludeNullExtensionArray(void)
         "document.pdf"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 2,
@@ -350,7 +350,7 @@ static void testFilterFilesIncludeNullExtensionEntry(void)
         NULL
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -370,7 +370,7 @@ static void testFilterFilesNoFilterEmptyInput(void)
 {
     const char **filenames = NULL;
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,
@@ -401,7 +401,7 @@ static void testFilterFilesNoMatches(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -432,7 +432,7 @@ static void testFilterFilesAllMatch(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -466,7 +466,7 @@ static void testFilterFilesExcludeAllMatch(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -497,7 +497,7 @@ static void testFilterFilesExcludeNoMatches(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -529,7 +529,7 @@ static void testFilterFilesInvalidFilterMode(void)
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -559,7 +559,7 @@ static void testFilterFilesNoFilterIgnoresExtensions(void)
         NULL
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -592,7 +592,7 @@ static void testFilterFilesIncludeNoFileExtension(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -624,7 +624,7 @@ static void testFilterFilesExcludeNoFileExtension(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -658,7 +658,7 @@ static void testFilterFilesCompoundExtensions(void)
         ".tar.gz"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -692,7 +692,7 @@ static void testFilterFilesCaseInsensitive(void)
         ".PNG"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -728,7 +728,7 @@ static void testFilterFilesDuplicateExtensions(void)
         ".PNG"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 4,
@@ -761,7 +761,7 @@ static void testFilterFilesFilenameIsExtension(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -795,7 +795,7 @@ static void testFilterFilesTrailingDot(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -827,7 +827,7 @@ static void testFilterFilesMultipleDots(void)
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -861,7 +861,7 @@ static void testFilterFilesFilenameShorterThanExtension(void)
         ".png"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 2,
@@ -890,7 +890,7 @@ static void testFilterFilesSingleExtension(void)
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = {
+    FileExtensionFilter filter = {
         .extensionStrings = extensions,
         .extensionCount = 1,
         .filterMode = FILTER_INCLUDE
@@ -913,7 +913,7 @@ static void testFilterFilesNoFilterSingleFilename(void)
         "README"
     };
 
-    struct FileExtensionFilter filter = {
+    FileExtensionFilter filter = {
         .extensionStrings = NULL,
         .extensionCount = 0,
         .filterMode = FILTER_NOFILTER
@@ -941,7 +941,7 @@ static void testFilterFilesExcludeSingleFilename(void)
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -970,7 +970,7 @@ static void testFilterFilesIncludeSingleFilename(void)
         ".jpg"
     };
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = extensions,
         .extensionCount = 1,
@@ -990,7 +990,7 @@ static void testFilterFilesAllocationOverflow(void)
 {
     const char *filenames[] = {"example.txt"};
 
-    struct FileExtensionFilter filter = 
+    FileExtensionFilter filter = 
     {
         .extensionStrings = NULL,
         .extensionCount = 0,

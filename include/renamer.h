@@ -36,12 +36,12 @@ enum RenameStatus
     RENAME_FILESYSTEM_ERROR
 };
 
-struct FileExtensionFilter 
+typedef struct 
 {
     const char **extensionStrings;
     size_t extensionCount;
     enum FileFilterMode filterMode;
-};
+} FileExtensionFilter;
 
 typedef struct 
 {
@@ -51,6 +51,26 @@ typedef struct
 
 } FileFilterResult;
 
-bool validateFile(const char *filename, struct FileExtensionFilter filter);
-FileFilterResult filterFiles(const char **filenames, const size_t filecount, struct FileExtensionFilter filter);
+typedef struct
+{
+    const char *originalFilename;
+    char *newFilename;
+    enum RenameStatus status;
+} RenameFileResult;
+
+typedef struct
+{
+    RenameFileResult *fileResults;
+    size_t count;
+    size_t renamedCount;
+    size_t skippedCount;
+    size_t failedCount;
+    enum RenameStatus resultCode;
+} RenameFilesResult;
+
+bool validateFile(const char *filename, FileExtensionFilter filter);
+FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter);
+RenameFilesResult renameFiles(const char *workingDirectory, const char **filenames, const size_t filecount, const char *text, enum RenameOperation operation, bool overwrite);
+void freeRenameFilesResult(RenameFilesResult *result);
+
 #endif
