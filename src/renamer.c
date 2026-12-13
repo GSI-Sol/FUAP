@@ -214,146 +214,202 @@ bool validateFile(const char *filename, FileExtensionFilter filter)
 
 }
 
-static enum RenameStatus renameFile(const char *workingDirectory, const char *filename, const char *text, enum RenameOperation operation, bool overwrite)
+typedef struct
+{
+    char *newFilename;
+    enum RenameStatus status;
+} RenameFileOperationResult;
+
+static RenameFileOperationResult renameFile(
+    const char *workingDirectory,
+    const char *filename,
+    const char *text,
+    enum RenameOperation operation,
+    bool overwrite)
 {
     size_t workingDirectoryLength = 0;
     size_t filenameLength = 0;
     size_t textLength = 0;
 
-    if (!workingDirectory || strlen(workingDirectory) == 0 || !filename || strlen(filename) == 0 || !text || strlen(text) == 0)
+    if (!workingDirectory || strlen(workingDirectory) == 0 ||
+        !filename || strlen(filename) == 0 ||
+        !text || strlen(text) == 0)
     {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
-
     else
     {
         workingDirectoryLength = strlen(workingDirectory);
         filenameLength = strlen(filename);
         textLength = strlen(text);
     }
-    
-    if (operation != RENAME_PREPEND_PREFIX && operation != RENAME_APPEND_SUFFIX)
+
+    if (operation != RENAME_PREPEND_PREFIX &&
+        operation != RENAME_APPEND_SUFFIX)
     {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
 
-    if (workingDirectoryLength > SIZE_MAX - filenameLength - 2)
+    if (workingDirectoryLength > SIZE_MAX - filenameLength - 2 ||
+        filenameLength > SIZE_MAX - textLength - 1)
     {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
 
-    if (filenameLength > SIZE_MAX - textLength - 1)
+    if (stringsEqualIgnoreCase(filename, ".") ||
+        stringsEqualIgnoreCase(filename, ".."))
     {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
 
-    if (stringsEqualIgnoreCase(filename, ".") || stringsEqualIgnoreCase(filename, ".."))
+    if (strchr(filename, '/') || strchr(filename, '\\') ||
+        strchr(text, '/') || strchr(text, '\\') ||
+        strchr(filename, ':') || strchr(text, ':'))
     {
-        return RENAME_INVALID_INPUT;
-    }
-
-    if (strchr(filename, '/') != NULL || strchr(filename, '\\') != NULL || strchr(text, '/') != NULL || strchr(text, '\\') != NULL || strchr(filename, ':') != NULL || strchr(text, ':') != NULL )
-    {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
 
     if (isEmptyOrWhitespace(filename))
     {
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
     }
 
     char *newFilename = NULL;
 
-    switch (operation) 
+    switch (operation)
     {
         case RENAME_PREPEND_PREFIX:
-        {
             newFilename = prependPrefix(filename, text);
-
-            if (!newFilename)
-            {
-                return RENAME_MEMORY_ERROR;
-            }
-
             break;
-        }
+
         case RENAME_APPEND_SUFFIX:
-        {
             newFilename = appendSuffix(filename, text);
-            if (!newFilename)
-            {
-                return RENAME_MEMORY_ERROR;
-            }
-
             break;
-        }
+
+        default:
+            return (RenameFileOperationResult) {
+                .newFilename = NULL,
+                .status = RENAME_INVALID_INPUT
+            };
+    }
+
+    if (!newFilename)
+    {
+        return (RenameFileOperationResult) {
+            .newFilename = NULL,
+            .status = RENAME_MEMORY_ERROR
+        };
     }
 
     size_t newFilenameLength = strlen(newFilename);
+
     if (workingDirectoryLength > SIZE_MAX - newFilenameLength - 2)
     {
-        free(newFilename);
-        return RENAME_INVALID_INPUT;
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_INVALID_INPUT
+        };
     }
-    
-    size_t oldFilePathLength = workingDirectoryLength + filenameLength +2;
-    size_t newFilePathLength = workingDirectoryLength + newFilenameLength +2;
+
+    size_t oldFilePathLength = workingDirectoryLength + filenameLength + 2;
+    size_t newFilePathLength = workingDirectoryLength + newFilenameLength + 2;
+
     char *oldFilePath = malloc(oldFilePathLength);
     char *newFilePath = malloc(newFilePathLength);
+
     if (!oldFilePath || !newFilePath)
     {
-        free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-        
-        return RENAME_MEMORY_ERROR;
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_MEMORY_ERROR
+        };
     }
-    int oldPathResult = snprintf(oldFilePath, oldFilePathLength, "%s/%s", workingDirectory, filename);
-    int newPathResult = snprintf(newFilePath, newFilePathLength, "%s/%s", workingDirectory, newFilename);
+
+    int oldPathResult = snprintf(
+        oldFilePath, oldFilePathLength, "%s/%s",
+        workingDirectory, filename);
+
+    int newPathResult = snprintf(
+        newFilePath, newFilePathLength, "%s/%s",
+        workingDirectory, newFilename);
+
     if (oldPathResult < 0 || newPathResult < 0)
     {
-        free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-        
-        return RENAME_FILESYSTEM_ERROR;
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
     }
-    if ((size_t)oldPathResult >= oldFilePathLength || (size_t)newPathResult >= newFilePathLength)
+
+    if ((size_t)oldPathResult >= oldFilePathLength ||
+        (size_t)newPathResult >= newFilePathLength)
     {
-        free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-        
-        return RENAME_TRUNCATED_FILEPATH;
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_TRUNCATED_FILEPATH
+        };
     }
+
     if (!filepathExists(oldFilePath))
     {
-        free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-        
-        return RENAME_SOURCE_NOT_FOUND;
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_SOURCE_NOT_FOUND
+        };
     }
+
     if (filepathExists(newFilePath) && !overwrite)
     {
-        free(newFilename);
         free(oldFilePath);
         free(newFilePath);
-        return RENAME_DESTINATION_EXISTS;
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_DESTINATION_EXISTS
+        };
     }
+
     int renameResult = rename(oldFilePath, newFilePath);
-    free(newFilename);
+
     free(oldFilePath);
     free(newFilePath);
-    if (renameResult == 0)
-    {
-        return RENAME_SUCCESS;
-    }
-    
-    else
-    {
-        return RENAME_FILESYSTEM_ERROR;
-    }
+
+    return (RenameFileOperationResult) {
+        .newFilename = newFilename,
+        .status = (renameResult == 0)
+            ? RENAME_SUCCESS
+            : RENAME_FILESYSTEM_ERROR
+    };
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
@@ -470,6 +526,87 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, Fil
         }
 
     }
-    
+
     return result;
+}
+
+RenameFilesResult renameFiles(const char *workingDirectory, const char **filenames, const size_t filecount, const char *text, enum RenameOperation operation, bool overwrite)
+{
+    RenameFilesResult result = {
+        .fileResults = NULL,
+        .count = 0,
+        .renamedCount = 0,
+        .skippedCount = 0,
+        .failedCount = 0,
+        .resultCode = RENAME_SUCCESS
+    };
+
+    if (!workingDirectory || strlen(workingDirectory) == 0 || !filenames || filecount == 0 || !text || strlen(text) == 0)
+    {
+        result.resultCode = RENAME_INVALID_INPUT;
+        return result;
+    }
+
+    if (operation != RENAME_PREPEND_PREFIX && operation != RENAME_APPEND_SUFFIX)
+    {
+        result.resultCode = RENAME_INVALID_INPUT;
+        return result;
+    }
+
+    if (filecount > SIZE_MAX / sizeof *result.fileResults)
+    {
+        result.resultCode = RENAME_INVALID_INPUT;
+        return result;
+    }
+
+    result.fileResults = malloc(filecount * sizeof(RenameFileResult));
+    if (!result.fileResults)
+    {
+        result.resultCode = RENAME_MEMORY_ERROR;
+        return result;
+    }
+
+    for (size_t i = 0; i < filecount; i++)
+    {
+        const char *filename = filenames[i];
+        RenameFileOperationResult renameResult = renameFile(workingDirectory, filename, text, operation, overwrite);
+        
+        result.fileResults[i].originalFilename = filename;
+        result.fileResults[i].newFilename = renameResult.newFilename;
+        result.fileResults[i].status = renameResult.status;
+
+        switch (renameResult.status)
+        {
+            case RENAME_SUCCESS:
+                result.renamedCount++;
+                break;
+            case RENAME_DESTINATION_EXISTS:
+                result.skippedCount++;
+                break;
+            default:
+                result.failedCount++;
+                break;
+        }
+    }
+
+    result.count = filecount;
+
+    return result;
+}
+
+void freeRenameFilesResult(RenameFilesResult *result)
+{
+    if (!result)
+    {
+        return;
+    }
+
+    for (size_t i = 0; i < result->count; i++)
+    {
+        free(result->fileResults[i].newFilename);
+    }
+
+    free(result->fileResults);
+
+    *result = (RenameFilesResult){0};
 }
