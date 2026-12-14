@@ -4,6 +4,13 @@
 #include <string.h>
 #include <stdint.h>
 
+#ifdef _WIN32
+    #include <direct.h>
+#else
+    #include <sys/stat.h>
+    #include <unistd.h>
+#endif
+
 static int testsPassed = 0;
 static int testsFailed = 0;
 
@@ -15,6 +22,24 @@ static int testsFailed = 0;
         printf("FAIL: %s (line %d)\n", #condition, __LINE__); \
     } \
 } while (0)
+
+static int createTestDirectory(const char *path)
+{
+#ifdef _WIN32
+    return _mkdir(path);
+#else
+    return mkdir(path, 0700);
+#endif
+}
+
+static int removeTestDirectory(const char *path)
+{
+#ifdef _WIN32
+    return _rmdir(path);
+#else
+    return rmdir(path);
+#endif
+}
 
 //tests for validateFile()
 
@@ -1009,6 +1034,74 @@ static void testFilterFilesAllocationOverflow(void)
     CHECK(result.filenames == NULL);
 }
 
+//rename files tests
+
+static void testRenameFilesPrependPrefix(void)
+{
+    const char *directory = "fuap_test_temp";
+    const char *originalFilename = "report.txt";
+    const char *expectedFilename = "_backup_report.txt";
+
+    // Create test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create an actual test file.
+    FILE *file = fopen("fuap_test_temp/report.txt", "w");
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    // Rename the file.
+    const char *filenames[] = { originalFilename };
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup_",
+        RENAME_PREPEND_PREFIX,
+        false
+    );
+
+    // Verify the result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 0);
+
+    CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+    CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+    CHECK(strcmp(result.fileResults[0].newFilename, expectedFilename) == 0);
+
+    // Verify filesystem state.
+    FILE *renamedFile = fopen("fuap_test_temp/_backup_report.txt", "r");
+    CHECK(renamedFile != NULL);
+
+    if (renamedFile)
+    {
+        fclose(renamedFile);
+    }
+
+    CHECK(remove("fuap_test_temp/_backup_report.txt") == 0);
+
+    freeRenameFilesResult(&result);
+
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1049,6 +1142,8 @@ int main(void)
     testFilterFilesExcludeSingleFilename();
     testFilterFilesIncludeSingleFilename();
     testFilterFilesAllocationOverflow();
+
+    testRenameFilesPrependPrefix();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
