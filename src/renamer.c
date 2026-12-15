@@ -140,7 +140,7 @@ static char *appendSuffix(const char *filename, const char *suffix)
         return NULL;
     }
 
-    const char *dot = strrchr(filename, '.');
+    const char *dot = strchr(filename, '.');
 
     //Default insertion position is the end of the filename.
     size_t insertionPosition = filenameLength;

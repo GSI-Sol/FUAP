@@ -1171,7 +1171,7 @@ static void testRenameFilesAppendSuffixCompoundExtension(void)
 {
     const char *directory = "fuap_test_temp_compound";
     const char *originalFilename = "archive.tar.gz";
-    const char *expectedFilename = "archive.tar_backup.gz";
+    const char *expectedFilename = "archive_backup.tar.gz";
 
     // Create test directory.
     if (createTestDirectory(directory) != 0)
@@ -1217,7 +1217,7 @@ static void testRenameFilesAppendSuffixCompoundExtension(void)
     CHECK(strcmp(result.fileResults[0].newFilename, expectedFilename) == 0);
 
     // Verify filesystem state.
-    FILE *renamedFile = fopen("fuap_test_temp_compound/archive.tar_backup.gz", "r");
+    FILE *renamedFile = fopen("fuap_test_temp_compound/archive_backup.tar.gz", "r");
     CHECK(renamedFile != NULL);
 
     if (renamedFile)
@@ -1225,7 +1225,7 @@ static void testRenameFilesAppendSuffixCompoundExtension(void)
         fclose(renamedFile);
     }
 
-    CHECK(remove("fuap_test_temp_compound/archive.tar_backup.gz") == 0);
+    CHECK(remove("fuap_test_temp_compound/archive_backup.tar.gz") == 0);
 
     freeRenameFilesResult(&result);
 
