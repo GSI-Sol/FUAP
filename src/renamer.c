@@ -146,10 +146,18 @@ static char *appendSuffix(const char *filename, const char *suffix)
     size_t insertionPosition = filenameLength;
 
     //Only treat the dot as an extension separator when it is neither the first nor the last character.
-    if (dot && dot != filename && *(dot + 1) != '\0')
+    if (dot && dot != filename)
     {
-        //Calculate the position of the dot relative to filename.
-        insertionPosition = (size_t)(dot - filename);
+        if (*(dot + 1) == '\0')
+        {
+            // A trailing dot: insert the suffix immediately before it.
+            insertionPosition = filenameLength - 1;
+        }
+        else
+        {
+            // Otherwise, insert before the first dot.
+            insertionPosition = (size_t)(dot - filename);
+        }
     }
 
     //Copy everything before the insertion position.
