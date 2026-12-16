@@ -1362,6 +1362,71 @@ static void testRenameFilesAppendSuffixHiddenFile(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesAppendSuffixNoExtension(void)
+{
+    const char *directory = "fuap_test_no_extension";
+    const char *originalFilename = "no_extension_file";
+    const char *expectedFilename = "no_extension_file_backup";
+
+    // Create test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+    CHECK(true);
+
+    // Create an actual test file.
+    FILE *file = fopen("fuap_test_no_extension/no_extension_file", "w");
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(file) == 0);
+
+    // Rename the file.
+    const char *filenames[] = { originalFilename };
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 0);
+
+    CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+    CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+    CHECK(strcmp(result.fileResults[0].newFilename, expectedFilename) == 0);
+
+    // Verify filesystem state.
+    FILE *renamedFile = fopen("fuap_test_no_extension/no_extension_file_backup", "r");
+    CHECK(renamedFile != NULL);
+
+    if (renamedFile)
+    {
+        fclose(renamedFile);
+    }
+
+    CHECK(remove("fuap_test_no_extension/no_extension_file_backup") == 0);
+
+    freeRenameFilesResult(&result);
+
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1408,6 +1473,7 @@ int main(void)
     testRenameFilesAppendSuffixCompoundExtension();
     testRenameFilesAppendSuffixMultipleDots();
     testRenameFilesAppendSuffixHiddenFile();
+    testRenameFilesAppendSuffixNoExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
