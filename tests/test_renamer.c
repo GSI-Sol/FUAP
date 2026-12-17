@@ -1496,6 +1496,70 @@ static void testRenameFilesAppendSuffixTrailingDot(void)
 }
 #endif
 
+static void testGenerateNewFilenamePrefix(void)
+{
+    char *result = generateNewFilename(
+        "report.txt",
+        "_backup_",
+        RENAME_PREPEND_PREFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "_backup_report.txt") == 0);
+        free(result);
+    }
+}
+
+static void testGenerateNewFilenameSuffix(void)
+{
+    char *result = generateNewFilename(
+        "report.txt",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "report_backup.txt") == 0);
+        free(result);
+    }
+}
+
+static void testGenerateNewFilenameTrailingDot(void)
+{
+    char *result = generateNewFilename(
+        "report.",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "report_backup.") == 0);
+        free(result);
+    }
+}
+
+static void testGenerateNewFilenameInvalidInputs(void)
+{
+    CHECK(generateNewFilename(NULL, "_backup", RENAME_APPEND_SUFFIX) == NULL);
+
+    CHECK(generateNewFilename("report.txt", NULL, RENAME_APPEND_SUFFIX) == NULL);
+
+    CHECK(generateNewFilename("", "_backup", RENAME_APPEND_SUFFIX) == NULL);
+
+    CHECK(generateNewFilename("report.txt", "", RENAME_APPEND_SUFFIX) == NULL);
+
+    CHECK(generateNewFilename("report.txt", "_backup", (enum RenameOperation)99) == NULL);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1546,6 +1610,11 @@ int main(void)
     #ifndef _WIN32
         testRenameFilesAppendSuffixTrailingDot();
     #endif
+
+    testGenerateNewFilenamePrefix();
+    testGenerateNewFilenameSuffix();
+    testGenerateNewFilenameTrailingDot();
+    testGenerateNewFilenameInvalidInputs();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
