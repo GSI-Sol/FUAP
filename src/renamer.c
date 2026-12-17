@@ -6,25 +6,6 @@
 #include <stdint.h>
 #include <sys/stat.h> 
 
-
-char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation)
-{
-    if (!filename || !text || strlen(filename) == 0 || strlen(text) == 0)
-    {
-        return NULL;
-    }
-
-    switch (operation)
-    {
-        case RENAME_PREPEND_PREFIX:
-            return prependPrefix(filename, text);
-        case RENAME_APPEND_SUFFIX:
-            return appendSuffix(filename, text);
-        default:
-            return NULL;
-    }
-}
-
 static bool filepathExists(const char *filename) 
 { 
   struct stat buffer;   
@@ -620,4 +601,22 @@ void freeRenameFilesResult(RenameFilesResult *result)
     free(result->fileResults);
 
     *result = (RenameFilesResult){0};
+}
+
+char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation)
+{
+    if (!filename || !text || strlen(filename) == 0 || strlen(text) == 0)
+    {
+        return NULL;
+    }
+
+    switch (operation)
+    {
+        case RENAME_PREPEND_PREFIX:
+            return prependPrefix(filename, text);
+        case RENAME_APPEND_SUFFIX:
+            return appendSuffix(filename, text);
+        default:
+            return NULL;
+    }
 }
