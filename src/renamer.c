@@ -7,7 +7,7 @@
 #include <sys/stat.h> 
 
 
-static char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation)
+char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation)
 {
     if (!filename || !text || strlen(filename) == 0 || strlen(text) == 0)
     {

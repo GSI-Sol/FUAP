@@ -68,6 +68,7 @@ typedef struct
     enum RenameStatus resultCode;
 } RenameFilesResult;
 
+char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation);
 void freeRenameFilesResult(RenameFilesResult *result);
 bool validateFile(const char *filename, FileExtensionFilter filter);
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter);
