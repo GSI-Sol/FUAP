@@ -1594,6 +1594,23 @@ static void testGenerateNewFilenameMultipleDots(void)
     }
 }
 
+static void testGenerateNewFilenameHiddenFile(void)
+{
+    char *result = generateNewFilename(
+        ".gitignore",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, ".gitignore_backup") == 0);
+        free(result);
+    }
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1651,6 +1668,7 @@ int main(void)
     testGenerateNewFilenameCompoundExtension();
     testGenerateNewFilenameInvalidInputs();
     testGenerateNewFilenameMultipleDots();
+    testGenerateNewFilenameHiddenFile();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
