@@ -1577,6 +1577,23 @@ static void testGenerateNewFilenameInvalidInputs(void)
     CHECK(generateNewFilename("report.txt", "_backup", (enum RenameOperation)99) == NULL);
 }
 
+static void testGenerateNewFilenameMultipleDots(void)
+{
+    char *result = generateNewFilename(
+        "my.document.draft",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "my_backup.document.draft") == 0);
+        free(result);
+    }
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1633,6 +1650,7 @@ int main(void)
     testGenerateNewFilenameTrailingDot();
     testGenerateNewFilenameCompoundExtension();
     testGenerateNewFilenameInvalidInputs();
+    testGenerateNewFilenameMultipleDots();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
