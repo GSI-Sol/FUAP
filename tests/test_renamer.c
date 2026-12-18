@@ -1547,6 +1547,23 @@ static void testGenerateNewFilenameTrailingDot(void)
     }
 }
 
+static void testGenerateNewFilenameCompoundExtension(void)
+{
+    char *result = generateNewFilename(
+        "archive.tar.gz",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "archive_backup.tar.gz") == 0);
+        free(result);
+    }
+}
+
 static void testGenerateNewFilenameInvalidInputs(void)
 {
     CHECK(generateNewFilename(NULL, "_backup", RENAME_APPEND_SUFFIX) == NULL);
@@ -1614,6 +1631,7 @@ int main(void)
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
     testGenerateNewFilenameTrailingDot();
+    testGenerateNewFilenameCompoundExtension();
     testGenerateNewFilenameInvalidInputs();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
