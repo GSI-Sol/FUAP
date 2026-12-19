@@ -1427,6 +1427,157 @@ static void testRenameFilesAppendSuffixNoExtension(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesSourceNotFound(void)
+{
+    const char *directory = "fuap_test_source_not_found";
+    const char *originalFilename = "missing.txt";
+
+    // Create an empty test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Attempt to rename a file that does not exist.
+    const char *filenames[] = { originalFilename };
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_SOURCE_NOT_FOUND);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, "missing_backup.txt") == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
+static void testRenameFilesDestinationExistsNoOverwrite(void)
+{
+    const char *directory = "fuap_test_destination_exists";
+    const char *originalFilename = "report.txt";
+    const char *destinationFilename = "report_backup.txt";
+
+    // Create the test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *originalFile = fopen(
+        "fuap_test_destination_exists/report.txt",
+        "w"
+    );
+    CHECK(originalFile != NULL);
+
+    if (!originalFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(originalFile) == 0);
+
+    // Create the destination file.
+    FILE *destinationFile = fopen(
+        "fuap_test_destination_exists/report_backup.txt",
+        "w"
+    );
+    CHECK(destinationFile != NULL);
+
+    if (!destinationFile)
+    {
+        remove("fuap_test_destination_exists/report.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(destinationFile) == 0);
+
+    const char *filenames[] = { originalFilename };
+
+    // Attempt to rename without allowing overwrites.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 1);
+    CHECK(result.failedCount == 0);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_DESTINATION_EXISTS);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, destinationFilename) == 0);
+    }
+
+    // Verify that both files still exist.
+    FILE *file = fopen(
+        "fuap_test_destination_exists/report.txt",
+        "r"
+    );
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    file = fopen(
+        "fuap_test_destination_exists/report_backup.txt",
+        "r"
+    );
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    CHECK(remove("fuap_test_destination_exists/report.txt") == 0);
+    CHECK(remove("fuap_test_destination_exists/report_backup.txt") == 0);
+}
 
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
@@ -1495,54 +1646,6 @@ static void testRenameFilesAppendSuffixTrailingDot(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 #endif
-
-static void testRenameFilesSourceNotFound(void)
-{
-    const char *directory = "fuap_test_source_not_found";
-    const char *originalFilename = "missing.txt";
-
-    // Create an empty test directory.
-    if (createTestDirectory(directory) != 0)
-    {
-        CHECK(false);
-        return;
-    }
-
-    CHECK(true);
-
-    // Attempt to rename a file that does not exist.
-    const char *filenames[] = { originalFilename };
-
-    RenameFilesResult result = renameFiles(
-        directory,
-        filenames,
-        1,
-        "_backup",
-        RENAME_APPEND_SUFFIX,
-        false
-    );
-
-    // Verify the batch result.
-    CHECK(result.resultCode == RENAME_SUCCESS);
-    CHECK(result.count == 1);
-    CHECK(result.renamedCount == 0);
-    CHECK(result.skippedCount == 0);
-    CHECK(result.failedCount == 1);
-
-    // Verify the individual file result.
-    CHECK(result.fileResults != NULL);
-
-    if (result.fileResults != NULL)
-    {
-        CHECK(result.fileResults[0].status == RENAME_SOURCE_NOT_FOUND);
-        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
-        CHECK(strcmp(result.fileResults[0].newFilename, "missing_backup.txt") == 0);
-    }
-
-    freeRenameFilesResult(&result);
-
-    CHECK(removeTestDirectory(directory) == 0);
-}
 
 static void testGenerateNewFilenamePrefix(void)
 {
@@ -1726,6 +1829,8 @@ int main(void)
     #ifndef _WIN32
         testRenameFilesAppendSuffixTrailingDot();
     #endif
+    testRenameFilesSourceNotFound();
+    testRenameFilesDestinationExistsNoOverwrite();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
