@@ -1577,6 +1577,7 @@ static void testRenameFilesDestinationExistsNoOverwrite(void)
 
     CHECK(remove("fuap_test_destination_exists/report.txt") == 0);
     CHECK(remove("fuap_test_destination_exists/report_backup.txt") == 0);
+    CHECK(removeTestDirectory(directory) == 0);
 }
 
 #ifndef _WIN32
