@@ -15,6 +15,23 @@ static bool filepathExists(const char *filename)
   return (stat (filename, &buffer) == 0);
 }
 
+static bool isRegularFile(const char *filename)
+{
+    struct stat buffer;
+
+    if (!filename)
+    {
+        return false;
+    }
+
+    if (stat(filename, &buffer) != 0)
+    {
+        return false;
+    }
+
+    return S_ISREG(buffer.st_mode);
+}
+
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) 
 {
     
