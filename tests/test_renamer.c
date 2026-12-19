@@ -1611,6 +1611,23 @@ static void testGenerateNewFilenameHiddenFile(void)
     }
 }
 
+static void testGenerateNewFilenameWithoutExtension(void)
+{
+    char *result = generateNewFilename(
+        "README",
+        "_backup",
+        RENAME_APPEND_SUFFIX
+    );
+
+    CHECK(result != NULL);
+
+    if (result)
+    {
+        CHECK(strcmp(result, "README_backup") == 0);
+        free(result);
+    }
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -1669,6 +1686,7 @@ int main(void)
     testGenerateNewFilenameInvalidInputs();
     testGenerateNewFilenameMultipleDots();
     testGenerateNewFilenameHiddenFile();
+    testGenerateNewFilenameWithoutExtension();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
