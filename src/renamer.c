@@ -397,15 +397,29 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    if (filepathExists(newFilePath) && !overwrite)
+    if (filepathExists(newFilePath))
     {
-        free(oldFilePath);
-        free(newFilePath);
+        if (!isRegularFile(newFilePath))
+        {
+            free(oldFilePath);
+            free(newFilePath);
 
-        return (RenameFileOperationResult) {
-            .newFilename = newFilename,
-            .status = RENAME_DESTINATION_EXISTS
-        };
+            return (RenameFileOperationResult) {
+                .newFilename = newFilename,
+                .status = RENAME_FILESYSTEM_ERROR
+            };
+        }
+
+        if (!overwrite)
+        {
+            free(oldFilePath);
+            free(newFilePath);
+
+            return (RenameFileOperationResult) {
+                .newFilename = newFilename,
+                .status = RENAME_DESTINATION_EXISTS
+            };
+        }
     }
 
     int renameResult = rename(oldFilePath, newFilePath);

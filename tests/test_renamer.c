@@ -1580,6 +1580,103 @@ static void testRenameFilesDestinationExistsNoOverwrite(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesDestinationIsDirectory(void)
+{
+    const char *directory = "fuap_test_destination_directory";
+    const char *originalFilename = "report.txt";
+    const char *destinationFilename = "report_backup.txt";
+
+    // Create the working directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *originalFile = fopen(
+        "fuap_test_destination_directory/report.txt",
+        "w"
+    );
+    CHECK(originalFile != NULL);
+
+    if (!originalFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(originalFile) == 0);
+
+    // Create a directory with the intended destination filename.
+    if (createTestDirectory(
+        "fuap_test_destination_directory/report_backup.txt"
+    ) != 0)
+    {
+        CHECK(false);
+        remove("fuap_test_destination_directory/report.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(true);
+
+    const char *filenames[] = { originalFilename };
+
+    // Attempt to rename without allowing overwrites.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_FILESYSTEM_ERROR);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, destinationFilename) == 0);
+    }
+
+    // Verify that the source file still exists.
+    FILE *file = fopen(
+        "fuap_test_destination_directory/report.txt",
+        "r"
+    );
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    // Verify that the destination directory still exists.
+    CHECK(createTestDirectory(
+        "fuap_test_destination_directory/report_backup.txt"
+    ) != 0);
+
+    freeRenameFilesResult(&result);
+
+    // Clean up.
+    CHECK(remove("fuap_test_destination_directory/report.txt") == 0);
+    CHECK(removeTestDirectory("fuap_test_destination_directory/report_backup.txt") == 0);
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
 static void testRenameFilesAppendSuffixTrailingDot(void)
@@ -1832,6 +1929,7 @@ int main(void)
     #endif
     testRenameFilesSourceNotFound();
     testRenameFilesDestinationExistsNoOverwrite();
+    testRenameFilesDestinationIsDirectory();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
