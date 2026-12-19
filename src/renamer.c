@@ -4,7 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include <sys/stat.h> 
+#include <sys/stat.h>
+
+#ifdef _WIN32
+    #include <windows.h>
+#else
+    #include <unistd.h>
+#endif
 
 static bool filepathExists(const char *filename) 
 { 
@@ -17,19 +23,37 @@ static bool filepathExists(const char *filename)
 
 static bool isRegularFile(const char *filename)
 {
-    struct stat buffer;
-
     if (!filename)
     {
         return false;
     }
 
-    if (stat(filename, &buffer) != 0)
+#ifdef _WIN32
+    DWORD attributes = GetFileAttributesA(filename);
+
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        return false;
+    }
+
+    // Reject symbolic links and other reparse points.
+    if (attributes & FILE_ATTRIBUTE_REPARSE_POINT)
+    {
+        return false;
+    }
+
+    return (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+
+#else
+    struct stat buffer;
+
+    if (lstat(filename, &buffer) != 0)
     {
         return false;
     }
 
     return S_ISREG(buffer.st_mode);
+#endif
 }
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) 
