@@ -1496,6 +1496,54 @@ static void testRenameFilesAppendSuffixTrailingDot(void)
 }
 #endif
 
+static void testRenameFilesSourceNotFound(void)
+{
+    const char *directory = "fuap_test_source_not_found";
+    const char *originalFilename = "missing.txt";
+
+    // Create an empty test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Attempt to rename a file that does not exist.
+    const char *filenames[] = { originalFilename };
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_SOURCE_NOT_FOUND);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, "missing_backup.txt") == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 static void testGenerateNewFilenamePrefix(void)
 {
     char *result = generateNewFilename(
