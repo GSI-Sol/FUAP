@@ -1677,6 +1677,114 @@ static void testRenameFilesDestinationIsDirectory(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesOverwriteExistingFile(void)
+{
+    const char *directory = "fuap_test_overwrite";
+    const char *originalFilename = "report.txt";
+    const char *destinationFilename = "report_backup.txt";
+
+    const char *sourcePath = "fuap_test_overwrite/report.txt";
+    const char *destinationPath = "fuap_test_overwrite/report_backup.txt";
+
+    const char *sourceContent = "Original source content";
+    const char *destinationContent = "Previous destination content";
+
+    // Create the working directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *sourceFile = fopen(sourcePath, "w");
+    CHECK(sourceFile != NULL);
+
+    if (!sourceFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fputs(sourceContent, sourceFile) >= 0);
+    CHECK(fclose(sourceFile) == 0);
+
+    // Create the existing destination file.
+    FILE *destinationFile = fopen(destinationPath, "w");
+    CHECK(destinationFile != NULL);
+
+    if (!destinationFile)
+    {
+        remove(sourcePath);
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fputs(destinationContent, destinationFile) >= 0);
+    CHECK(fclose(destinationFile) == 0);
+
+    const char *filenames[] = { originalFilename };
+
+    // Attempt to rename while allowing overwrites.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        true
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 0);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, destinationFilename) == 0);
+    }
+
+    // Verify that the source file no longer exists.
+    FILE *file = fopen(sourcePath, "r");
+    CHECK(file == NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    // Verify that the destination contains the source's original content.
+    file = fopen(destinationPath, "r");
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        char buffer[64] = {0};
+
+        CHECK(fgets(buffer, sizeof buffer, file) != NULL);
+        CHECK(strcmp(buffer, sourceContent) == 0);
+        CHECK(strcmp(buffer, destinationContent) != 0);
+
+        CHECK(fclose(file) == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    // Clean up.
+    CHECK(remove(destinationPath) == 0);
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 
 
 #ifndef _WIN32
@@ -1890,6 +1998,149 @@ static void testRenameFilesDestinationIsSymbolicLink(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesOverwriteReadOnlyDestination(void)
+{
+    const char *directory = "fuap_test_readonly_destination";
+    const char *originalFilename = "report.txt";
+    const char *destinationFilename = "report_backup.txt";
+    const char *originalContent = "Original source content";
+    const char *destinationContent = "Previous destination content";
+
+    // Create the test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *sourceFile = fopen(
+        "fuap_test_readonly_destination/report.txt",
+        "w"
+    );
+
+    CHECK(sourceFile != NULL);
+
+    if (!sourceFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fputs(originalContent, sourceFile);
+    fclose(sourceFile);
+
+    // Create the destination file.
+    FILE *destinationFile = fopen(
+        "fuap_test_readonly_destination/report_backup.txt",
+        "w"
+    );
+
+    CHECK(destinationFile != NULL);
+
+    if (!destinationFile)
+    {
+        remove("fuap_test_readonly_destination/report.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fputs(destinationContent, destinationFile);
+    fclose(destinationFile);
+
+    // Make the destination file read-only.
+    DWORD attributes = GetFileAttributesA(
+        "fuap_test_readonly_destination/report_backup.txt"
+    );
+
+    CHECK(attributes != INVALID_FILE_ATTRIBUTES);
+
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        remove("fuap_test_readonly_destination/report.txt");
+        remove("fuap_test_readonly_destination/report_backup.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(SetFileAttributesA(
+        "fuap_test_readonly_destination/report_backup.txt",
+        attributes | FILE_ATTRIBUTE_READONLY
+    ) != 0);
+
+    // Attempt to overwrite the read-only destination.
+    RenameFilesResult result = renameFiles(
+        directory,
+        (const char *[]){ originalFilename },
+        1,
+        "backup",
+        RENAME_APPEND_SUFFIX,
+        true
+    );
+
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.failedCount == 1);
+    CHECK(result.fileResults[0].status == RENAME_FILESYSTEM_ERROR);
+
+    freeRenameFilesResult(&result);
+
+    // Verify that the source file still exists and retains its content.
+    sourceFile = fopen(
+        "fuap_test_readonly_destination/report.txt",
+        "r"
+    );
+
+    CHECK(sourceFile != NULL);
+
+    if (sourceFile)
+    {
+        char buffer[64] = {0};
+        fgets(buffer, sizeof buffer, sourceFile);
+
+        CHECK(strcmp(buffer, originalContent) == 0);
+        fclose(sourceFile);
+    }
+
+    // Verify that the destination still contains its original content.
+    destinationFile = fopen(
+        "fuap_test_readonly_destination/report_backup.txt",
+        "r"
+    );
+
+    CHECK(destinationFile != NULL);
+
+    if (destinationFile)
+    {
+        char buffer[64] = {0};
+        fgets(buffer, sizeof buffer, destinationFile);
+
+        CHECK(strcmp(buffer, destinationContent) == 0);
+        fclose(destinationFile);
+    }
+
+    // Remove the read-only attribute before cleanup.
+    attributes = GetFileAttributesA(
+        "fuap_test_readonly_destination/report_backup.txt"
+    );
+
+    if (attributes != INVALID_FILE_ATTRIBUTES)
+    {
+        CHECK(SetFileAttributesA(
+            "fuap_test_readonly_destination/report_backup.txt",
+            attributes & ~FILE_ATTRIBUTE_READONLY
+        ) != 0);
+    }
+
+    // Clean up.
+    CHECK(remove("fuap_test_readonly_destination/report.txt") == 0);
+    CHECK(remove("fuap_test_readonly_destination/report_backup.txt") == 0);
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 #endif
 
 static void testGenerateNewFilenamePrefix(void)
@@ -2074,10 +2325,12 @@ int main(void)
     #ifndef _WIN32
         testRenameFilesAppendSuffixTrailingDot();
         testRenameFilesDestinationIsSymbolicLink();
+        testRenameFilesOverwriteReadOnlyDestination();
     #endif
     testRenameFilesSourceNotFound();
     testRenameFilesDestinationExistsNoOverwrite();
     testRenameFilesDestinationIsDirectory();
+    testRenameFilesOverwriteExistingFile();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
