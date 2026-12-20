@@ -688,7 +688,7 @@ RenameFilesResult renameFiles(const char *workingDirectory, const char **filenam
         return result;
     }
 
-    result.fileResults = malloc(filecount * sizeof(RenameFileResult));
+    result.fileResults = malloc(filecount * sizeof *result.fileResults);
     if (!result.fileResults)
     {
         result.resultCode = RENAME_MEMORY_ERROR;
