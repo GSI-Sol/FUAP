@@ -386,13 +386,12 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    char *newFilename = NULL;
-
-    newFilename = generateNewFilename(filename, text, operation);
+    char *newFilename = generateNewFilename(filename, text, operation);
 
     if (!newFilename)
     {
         return (RenameFileOperationResult) {
+            .newFilename = NULL,
             .status = RENAME_MEMORY_ERROR
         };
     }
@@ -455,7 +454,10 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    if (!filepathExists(oldFilePath))
+    // Check whether the source exists.
+    enum FilepathStatus sourceStatus = filepathExists(oldFilePath);
+
+    if (sourceStatus == FILEPATH_NOT_FOUND)
     {
         free(oldFilePath);
         free(newFilePath);
@@ -466,9 +468,32 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    bool destinationExists = filepathExists(newFilePath);
+    if (sourceStatus == FILEPATH_ERROR)
+    {
+        free(oldFilePath);
+        free(newFilePath);
 
-    if (destinationExists)
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
+    }
+
+    // Check whether the destination exists.
+    enum FilepathStatus destinationStatus = filepathExists(newFilePath);
+
+    if (destinationStatus == FILEPATH_ERROR)
+    {
+        free(oldFilePath);
+        free(newFilePath);
+
+        return (RenameFileOperationResult) {
+            .newFilename = newFilename,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
+    }
+
+    if (destinationStatus == FILEPATH_EXISTS)
     {
         if (!isRegularFile(newFilePath))
         {
@@ -493,9 +518,10 @@ static RenameFileOperationResult renameFile(
         }
     }
 
+    // Perform the appropriate filesystem operation.
     int renameResult;
 
-    if (destinationExists && overwrite)
+    if (destinationStatus == FILEPATH_EXISTS && overwrite)
     {
         renameResult = replaceFile(oldFilePath, newFilePath);
     }
