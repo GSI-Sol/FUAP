@@ -438,7 +438,9 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    if (filepathExists(newFilePath))
+    bool destinationExists = filepathExists(newFilePath);
+
+    if (destinationExists)
     {
         if (!isRegularFile(newFilePath))
         {
@@ -465,7 +467,7 @@ static RenameFileOperationResult renameFile(
 
     int renameResult;
 
-    if (filepathExists(newFilePath) && overwrite)
+    if (destinationExists && overwrite)
     {
         renameResult = replaceFile(oldFilePath, newFilePath);
     }
