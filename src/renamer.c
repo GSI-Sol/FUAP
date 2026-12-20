@@ -11,14 +11,21 @@
 #else
     #include <unistd.h>
 #endif
-
-static bool filepathExists(const char *filename) 
-{ 
-  struct stat buffer;   
-
   // TODO: distinguish regular files from directories and other filesystem objects.
+static bool filepathExists(const char *filename)
+{
+    if (!filename)
+    {
+        return false;
+    }
 
-  return (stat (filename, &buffer) == 0);
+    struct stat buffer;
+
+#ifdef _WIN32
+    return stat(filename, &buffer) == 0;
+#else
+    return lstat(filename, &buffer) == 0;
+#endif
 }
 
 static bool isRegularFile(const char *filename)
