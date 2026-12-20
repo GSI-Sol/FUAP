@@ -5,27 +5,48 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <sys/stat.h>
+#include <errno.h>
 
 #ifdef _WIN32
     #include <windows.h>
 #else
     #include <unistd.h>
 #endif
-  // TODO: distinguish regular files from directories and other filesystem objects.
-static bool filepathExists(const char *filename)
+
+enum FilepathStatus
+{
+    FILEPATH_EXISTS,
+    FILEPATH_NOT_FOUND,
+    FILEPATH_ERROR
+};
+
+static enum FilepathStatus filepathExists(const char *filename)
 {
     if (!filename)
     {
-        return false;
+        return FILEPATH_ERROR;
     }
 
     struct stat buffer;
+    int result;
 
 #ifdef _WIN32
-    return stat(filename, &buffer) == 0;
+    result = stat(filename, &buffer);
 #else
-    return lstat(filename, &buffer) == 0;
+    result = lstat(filename, &buffer);
 #endif
+
+    if (result == 0)
+    {
+        return FILEPATH_EXISTS;
+    }
+
+    if (errno == ENOENT || errno == ENOTDIR)
+    {
+        return FILEPATH_NOT_FOUND;
+    }
+
+    return FILEPATH_ERROR;
 }
 
 static bool isRegularFile(const char *filename)
