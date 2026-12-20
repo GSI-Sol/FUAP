@@ -54,6 +54,23 @@ static bool isRegularFile(const char *filename)
 
     return S_ISREG(buffer.st_mode);
 #endif
+
+}
+
+static int replaceFile(const char *sourcePath, const char *destinationPath)
+{
+#ifdef _WIN32
+    return ReplaceFileA(
+        destinationPath,
+        sourcePath,
+        NULL,
+        0,
+        NULL,
+        NULL
+    ) ? 0 : -1;
+#else
+    return rename(sourcePath, destinationPath);
+#endif
 }
 
 static bool stringsEqualIgnoreCase(const char *s1, const char *s2) 
