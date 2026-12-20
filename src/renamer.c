@@ -463,7 +463,16 @@ static RenameFileOperationResult renameFile(
         }
     }
 
-    int renameResult = rename(oldFilePath, newFilePath);
+    int renameResult;
+
+    if (filepathExists(newFilePath) && overwrite)
+    {
+        renameResult = replaceFile(oldFilePath, newFilePath);
+    }
+    else
+    {
+        renameResult = rename(oldFilePath, newFilePath);
+    }
 
     free(oldFilePath);
     free(newFilePath);
