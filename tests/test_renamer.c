@@ -1677,6 +1677,8 @@ static void testRenameFilesDestinationIsDirectory(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+
+
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
 static void testRenameFilesAppendSuffixTrailingDot(void)
@@ -1743,6 +1745,151 @@ static void testRenameFilesAppendSuffixTrailingDot(void)
 
     CHECK(removeTestDirectory(directory) == 0);
 }
+
+
+static void testRenameFilesDestinationIsSymbolicLink(void)
+{
+    const char *directory = "fuap_test_destination_symlink";
+    const char *originalFilename = "report.txt";
+    const char *targetFilename = "target.txt";
+    const char *destinationFilename = "report_backup.txt";
+
+    const char *sourcePath =
+        "fuap_test_destination_symlink/report.txt";
+    const char *targetPath =
+        "fuap_test_destination_symlink/target.txt";
+    const char *linkPath =
+        "fuap_test_destination_symlink/report_backup.txt";
+
+    // Create the working directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *sourceFile = fopen(sourcePath, "w");
+    CHECK(sourceFile != NULL);
+
+    if (!sourceFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(sourceFile) == 0);
+
+    // Create the symbolic-link target file.
+    FILE *targetFile = fopen(targetPath, "w");
+    CHECK(targetFile != NULL);
+
+    if (!targetFile)
+    {
+        remove(sourcePath);
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(fclose(targetFile) == 0);
+
+    // Create a symbolic link as the intended destination.
+#ifdef _WIN32
+    DWORD flags = 0;
+
+    #ifdef SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE
+        flags |= SYMBOLIC_LINK_FLAG_ALLOW_UNPRIVILEGED_CREATE;
+    #endif
+
+    BOOL linkCreated = CreateSymbolicLinkA(
+        linkPath,
+        targetFilename,
+        flags
+    );
+
+    if (!linkCreated)
+    {
+        printf("SKIP: Symbolic-link creation unavailable on this Windows system.\n");
+
+        remove(sourcePath);
+        remove(targetPath);
+        removeTestDirectory(directory);
+        return;
+    }
+#else
+    if (symlink(targetFilename, linkPath) != 0)
+    {
+        CHECK(false);
+
+        remove(sourcePath);
+        remove(targetPath);
+        removeTestDirectory(directory);
+        return;
+    }
+#endif
+
+    CHECK(true);
+
+    const char *filenames[] = { originalFilename };
+
+    // Attempt to rename without allowing overwrites.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    // Verify the individual file result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_FILESYSTEM_ERROR);
+        CHECK(strcmp(result.fileResults[0].originalFilename, originalFilename) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, destinationFilename) == 0);
+    }
+
+    // Verify that the source file remains intact.
+    FILE *file = fopen(sourcePath, "r");
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    // Verify that the target file remains intact.
+    file = fopen(targetPath, "r");
+    CHECK(file != NULL);
+
+    if (file)
+    {
+        CHECK(fclose(file) == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    // Remove the symbolic link without removing its target.
+    CHECK(remove(linkPath) == 0);
+
+    // Clean up the remaining files and directory.
+    CHECK(remove(sourcePath) == 0);
+    CHECK(remove(targetPath) == 0);
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 #endif
 
 static void testGenerateNewFilenamePrefix(void)
@@ -1926,6 +2073,7 @@ int main(void)
     testRenameFilesAppendSuffixNoExtension();
     #ifndef _WIN32
         testRenameFilesAppendSuffixTrailingDot();
+        testRenameFilesDestinationIsSymbolicLink();
     #endif
     testRenameFilesSourceNotFound();
     testRenameFilesDestinationExistsNoOverwrite();
