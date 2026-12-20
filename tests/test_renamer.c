@@ -2141,6 +2141,102 @@ static void testRenameFilesOverwriteReadOnlyDestination(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesOverwriteBrokenSymbolicLink(void)
+{
+    const char *directory = "fuap_test_broken_symlink";
+    const char *originalFilename = "report.txt";
+    const char *destinationFilename = "report_backup.txt";
+    const char *missingTarget = "missing_target.txt";
+
+    // Create the test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create the source file.
+    FILE *sourceFile = fopen(
+        "fuap_test_broken_symlink/report.txt",
+        "w"
+    );
+
+    CHECK(sourceFile != NULL);
+
+    if (!sourceFile)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fputs("Original source content", sourceFile);
+    fclose(sourceFile);
+
+    // Create a symbolic link pointing to a nonexistent file.
+    CHECK(symlink(
+        missingTarget,
+        "fuap_test_broken_symlink/report_backup.txt"
+    ) == 0);
+
+    // Attempt to overwrite the broken symbolic link.
+    RenameFilesResult result = renameFiles(
+        directory,
+        (const char *[]){ originalFilename },
+        1,
+        "backup",
+        RENAME_APPEND_SUFFIX,
+        true
+    );
+
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.failedCount == 1);
+    CHECK(result.fileResults[0].status == RENAME_FILESYSTEM_ERROR);
+
+    freeRenameFilesResult(&result);
+
+    // Verify that the source file still exists.
+    sourceFile = fopen(
+        "fuap_test_broken_symlink/report.txt",
+        "r"
+    );
+
+    CHECK(sourceFile != NULL);
+
+    if (sourceFile)
+    {
+        char buffer[64] = {0};
+        fgets(buffer, sizeof buffer, sourceFile);
+
+        CHECK(strcmp(buffer, "Original source content") == 0);
+        fclose(sourceFile);
+    }
+
+    // Verify that the destination is still a symbolic link.
+    struct stat buffer;
+
+    CHECK(lstat(
+        "fuap_test_broken_symlink/report_backup.txt",
+        &buffer
+    ) == 0);
+
+    CHECK(S_ISLNK(buffer.st_mode));
+
+    // Verify that the symbolic link target is still missing.
+    CHECK(access(
+        "fuap_test_broken_symlink/report_backup.txt",
+        F_OK
+    ) != 0);
+
+    // Clean up.
+    CHECK(remove("fuap_test_broken_symlink/report.txt") == 0);
+    CHECK(remove("fuap_test_broken_symlink/report_backup.txt") == 0);
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 #endif
 
 static void testGenerateNewFilenamePrefix(void)
@@ -2326,6 +2422,7 @@ int main(void)
         testRenameFilesAppendSuffixTrailingDot();
         testRenameFilesDestinationIsSymbolicLink();
         testRenameFilesOverwriteReadOnlyDestination();
+        testRenameFilesOverwriteBrokenSymbolicLink();
     #endif
     testRenameFilesSourceNotFound();
     testRenameFilesDestinationExistsNoOverwrite();
