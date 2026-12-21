@@ -2005,6 +2005,33 @@ static void testRenameFilesEmptyWorkingDirectory(void)
     freeRenameFilesResult(&result);
 }
 
+static void testRenameFilesEmptyText(void)
+{
+    const char *directory = "fuap_test_empty_text";
+
+    const char *filenames[] = {
+        "report.txt"
+    };
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    CHECK(result.resultCode == RENAME_INVALID_INPUT);
+    CHECK(result.fileResults == NULL);
+    CHECK(result.count == 0);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 0);
+
+    freeRenameFilesResult(&result);
+}
+
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
 static void testRenameFilesAppendSuffixTrailingDot(void)
@@ -2697,6 +2724,7 @@ int main(void)
     testRenameFilesNullFilenameEntry();
     testRenameFilesEmptyFilenameEntry();
     testRenameFilesEmptyWorkingDirectory();
+    testRenameFilesEmptyText();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
