@@ -1876,6 +1876,110 @@ static void testRenameFilesMixedResults(void)
     removeTestDirectory(directory);
 }
 
+static void testRenameFilesNullFilenameEntry(void)
+{
+    const char *directory = "fuap_test_null_filename";
+
+    const char *filenames[] = {
+        "report.txt",
+        NULL
+    };
+
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    FILE *file = fopen("fuap_test_null_filename/report.txt", "w");
+
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        2,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 2);
+
+    CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+    CHECK(result.fileResults[1].status == RENAME_INVALID_INPUT);
+
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    freeRenameFilesResult(&result);
+
+    remove("fuap_test_null_filename/report_backup.txt");
+    removeTestDirectory(directory);
+}
+
+static void testRenameFilesEmptyFilenameEntry(void)
+{
+    const char *directory = "fuap_test_empty_filename";
+
+    const char *filenames[] = {
+        "report.txt",
+        ""
+    };
+
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    FILE *file = fopen("fuap_test_empty_filename/report.txt", "w");
+
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        2,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 2);
+
+    CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+    CHECK(result.fileResults[1].status == RENAME_INVALID_INPUT);
+
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    freeRenameFilesResult(&result);
+
+    remove("fuap_test_empty_filename/report_backup.txt");
+    removeTestDirectory(directory);
+}
+
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
 static void testRenameFilesAppendSuffixTrailingDot(void)
@@ -2565,6 +2669,8 @@ int main(void)
     testRenameFilesDestinationIsDirectory();
     testRenameFilesOverwriteExistingFile();
     testRenameFilesMixedResults();
+    testRenameFilesNullFilenameEntry();
+    testRenameFilesEmptyFilenameEntry();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
