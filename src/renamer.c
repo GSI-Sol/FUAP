@@ -730,9 +730,12 @@ void freeRenameFilesResult(RenameFilesResult *result)
         return;
     }
 
-    for (size_t i = 0; i < result->count; i++)
+    if (result->fileResults)
     {
-        free(result->fileResults[i].newFilename);
+        for (size_t i = 0; i < result->count; i++)
+        {
+            free(result->fileResults[i].newFilename);
+        }
     }
 
     free(result->fileResults);
