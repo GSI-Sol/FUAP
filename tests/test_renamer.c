@@ -2371,6 +2371,53 @@ static void testGenerateNewFilenameWithoutExtension(void)
     }
 }
 
+static void testFreeRenameFilesResult(void)
+{
+    RenameFilesResult result = {0};
+
+    // Allocate the result array.
+    result.fileResults = calloc(1, sizeof *result.fileResults);
+
+    CHECK(result.fileResults != NULL);
+
+    if (!result.fileResults)
+    {
+        return;
+    }
+
+    // Allocate a new filename.
+    result.fileResults[0].newFilename = malloc(sizeof "report_backup.txt");
+
+    CHECK(result.fileResults[0].newFilename != NULL);
+
+    if (!result.fileResults[0].newFilename)
+    {
+        free(result.fileResults);
+        return;
+    }
+
+    strcpy(result.fileResults[0].newFilename, "report_backup.txt");
+
+    result.count = 1;
+    result.renamedCount = 1;
+
+    // Free the result.
+    freeRenameFilesResult(&result);
+
+    // Verify that the structure was reset.
+    CHECK(result.fileResults == NULL);
+    CHECK(result.count == 0);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 0);
+
+    // Call it again to verify safe repeated cleanup.
+    freeRenameFilesResult(&result);
+
+    CHECK(result.fileResults == NULL);
+    CHECK(result.count == 0);
+}
+
 int main(void)
 {
     printf("TESTING FUAP RENAMER MODULE: \n");
@@ -2437,6 +2484,8 @@ int main(void)
     testGenerateNewFilenameMultipleDots();
     testGenerateNewFilenameHiddenFile();
     testGenerateNewFilenameWithoutExtension();
+
+    testFreeRenameFilesResult();
 
     printf("\nResults: %d passed, %d failed\n", testsPassed, testsFailed);
 
