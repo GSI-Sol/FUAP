@@ -1785,7 +1785,96 @@ static void testRenameFilesOverwriteExistingFile(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesMixedResults(void)
+{
+    const char *directory = "fuap_test_mixed_results";
 
+    const char *filenames[] = {
+        "report.txt",
+        "existing.txt",
+        "missing.txt"
+    };
+
+    // Create the test directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    // Create report.txt.
+    FILE *file = fopen("fuap_test_mixed_results/report.txt", "w");
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    // Create existing.txt.
+    file = fopen("fuap_test_mixed_results/existing.txt", "w");
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        remove("fuap_test_mixed_results/report.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    // Create the destination that will cause a collision.
+    file = fopen("fuap_test_mixed_results/existing_backup.txt", "w");
+    CHECK(file != NULL);
+
+    if (!file)
+    {
+        remove("fuap_test_mixed_results/report.txt");
+        remove("fuap_test_mixed_results/existing.txt");
+        removeTestDirectory(directory);
+        return;
+    }
+
+    fclose(file);
+
+    // Process all three filenames in one batch.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        3,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch-level result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 3);
+
+    // Verify the individual results.
+    CHECK(result.fileResults[0].status == RENAME_SUCCESS);
+    CHECK(result.fileResults[1].status == RENAME_DESTINATION_EXISTS);
+    CHECK(result.fileResults[2].status == RENAME_SOURCE_NOT_FOUND);
+
+    // Verify the counters.
+    CHECK(result.renamedCount == 1);
+    CHECK(result.skippedCount == 1);
+    CHECK(result.failedCount == 1);
+
+    // Release the allocated result data.
+    freeRenameFilesResult(&result);
+
+    // Clean up the test files.
+    remove("fuap_test_mixed_results/report_backup.txt");
+    remove("fuap_test_mixed_results/existing.txt");
+    remove("fuap_test_mixed_results/existing_backup.txt");
+
+    removeTestDirectory(directory);
+}
 
 #ifndef _WIN32
 // Test function or registration limited by preprocessor directive to avoid running on Windows, as trailing dot filenames are not valid on Windows.
@@ -2475,6 +2564,7 @@ int main(void)
     testRenameFilesDestinationExistsNoOverwrite();
     testRenameFilesDestinationIsDirectory();
     testRenameFilesOverwriteExistingFile();
+    testRenameFilesMixedResults();
 
     testGenerateNewFilenamePrefix();
     testGenerateNewFilenameSuffix();
