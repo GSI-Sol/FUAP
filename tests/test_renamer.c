@@ -106,7 +106,19 @@ static void testValidateFileLongestExtension(void)
     CHECK(!validateFile("backup.tar", filter));
 }
 
-//tests for filterFiles()
+static void testValidateFileInvalidMode(void)
+{
+    const char *extensions[] = { ".jpg" };
+
+    FileExtensionFilter filter =
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 1,
+        .filterMode = (enum FileFilterMode)99
+    };
+
+    CHECK(!validateFile("photo.jpg", filter));
+}
 
 static void testFilterFilesInclude(void)
 {
