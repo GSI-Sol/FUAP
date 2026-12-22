@@ -2710,6 +2710,7 @@ int main(void)
     testValidateFileExclude();
     testValidateFileNoFilter();
     testValidateFileLongestExtension();
+    testValidateFileInvalidMode();
 
     testFilterFilesInclude();
     testFilterFilesExclude();
