@@ -155,25 +155,6 @@ static bool isEmptyOrWhitespace(const char *str) {
     return true;
 }
 
-static int compareLengthDesc(const void *a, const void *b) 
-{
-    const char *str1 = *(const char * const *)a;
-    const char *str2 = *(const char * const *)b;
-
-    size_t len1 = strlen(str1);
-    size_t len2 = strlen(str2);
-
-    if (len2 > len1) return 1;
-    if (len2 < len1) return -1;
-    
-    return strcmp(str1, str2); 
-}
-
-static void sortArrayOfStringsByLength(const char **arr, size_t count)
-{
-    qsort(arr, count, sizeof(char *), compareLengthDesc);
-}
-
 static char *prependPrefix(const char *filename, const char *prefix)
 {
     if (!filename || !prefix)
@@ -264,7 +245,31 @@ static char *appendSuffix(const char *filename, const char *suffix)
 }
 
 bool validateFile(const char *filename, FileExtensionFilter filter)
-{ 
+{
+    if (filter.filterMode != FILTER_INCLUDE &&
+    filter.filterMode != FILTER_EXCLUDE &&
+    filter.filterMode != FILTER_NOFILTER)
+    {
+        return false;
+    }
+
+    if (filter.filterMode == FILTER_NOFILTER)
+    {
+        return true;
+    }
+
+    if (!filter.extensionStrings || filter.extensionCount == 0)
+    {
+        return false;
+    }
+
+    for (size_t i = 0; i < filter.extensionCount; i++)
+    {
+        if (!filter.extensionStrings[i])
+        {
+            return false;
+        }
+    }
     if (!filename)
     {
         return false;
@@ -274,10 +279,6 @@ bool validateFile(const char *filename, FileExtensionFilter filter)
     {
         return true;
     }
-    
-    // TODO: refactor by moving the sort in another function and call in orchestrating function once exists:
-    // filtering string so longer extensiosn get checked first
-    sortArrayOfStringsByLength(filter.extensionStrings, filter.extensionCount);
 
     for (size_t i = 0; i < filter.extensionCount; i++)
     {
