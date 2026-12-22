@@ -132,6 +132,20 @@ static void testValidateFileNullExtensionArray(void)
     CHECK(!validateFile("photo.jpg", filter));
 }
 
+static void testValidateFileZeroExtensionCount(void)
+{
+    const char *extensions[] = { ".jpg" };
+
+    FileExtensionFilter filter =
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 0,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    CHECK(!validateFile("photo.jpg", filter));
+}
+
 static void testFilterFilesInclude(void)
 {
     const char *filenames[] = 
@@ -2724,6 +2738,7 @@ int main(void)
     testValidateFileLongestExtension();
     testValidateFileInvalidMode();
     testValidateFileNullExtensionArray();
+    testValidateFileZeroExtensionCount();
 
     testFilterFilesInclude();
     testFilterFilesExclude();
