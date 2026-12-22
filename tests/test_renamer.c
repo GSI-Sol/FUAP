@@ -146,6 +146,20 @@ static void testValidateFileZeroExtensionCount(void)
     CHECK(!validateFile("photo.jpg", filter));
 }
 
+static void testValidateFileNullExtensionEntry(void)
+{
+    const char *extensions[] = { ".jpg", NULL };
+
+    FileExtensionFilter filter =
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 2,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    CHECK(!validateFile("photo.jpg", filter));
+}
+
 static void testFilterFilesInclude(void)
 {
     const char *filenames[] = 
@@ -2739,6 +2753,7 @@ int main(void)
     testValidateFileInvalidMode();
     testValidateFileNullExtensionArray();
     testValidateFileZeroExtensionCount();
+    testValidateFileNullExtensionEntry();
 
     testFilterFilesInclude();
     testFilterFilesExclude();
