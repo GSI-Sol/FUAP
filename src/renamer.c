@@ -265,7 +265,7 @@ bool validateFile(const char *filename, FileExtensionFilter filter)
 
     for (size_t i = 0; i < filter.extensionCount; i++)
     {
-        if (!filter.extensionStrings[i])
+        if (!filter.extensionStrings[i] || filter.extensionStrings[i][0] == '\0')
         {
             return false;
         }
