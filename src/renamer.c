@@ -270,10 +270,6 @@ bool validateFile(const char *filename, FileExtensionFilter filter)
             return false;
         }
     }
-    if (!filename)
-    {
-        return false;
-    }
 
     for (size_t i = 0; i < filter.extensionCount; i++)
     {
