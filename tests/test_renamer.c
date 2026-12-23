@@ -1177,6 +1177,26 @@ static void testFilterFilesZeroExtensionCount(void)
     free(result.filenames);
 }
 
+static void testFilterFilesNullExtensionArray(void)
+{
+    const char *filenames[] = { "photo.jpg" };
+
+    FileExtensionFilter filter =
+    {
+        .extensionStrings = NULL,
+        .extensionCount = 1,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 1, filter);
+
+    CHECK(result.resultCode == FILTER_INVALID_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
+
+    free(result.filenames);
+}
+
 static void testRenameFilesPrependPrefix(void)
 {
     const char *directory = "fuap_test_temp";
@@ -2880,6 +2900,7 @@ int main(void)
     testFilterFilesEmptyExtensionString();
     testFilterFilesNullExtensionEntry();
     testFilterFilesZeroExtensionCount();
+    testFilterFilesNullExtensionArray();
 
     testRenameFilesPrependPrefix();
     testRenameFilesAppendSuffix();
