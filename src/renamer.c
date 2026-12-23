@@ -587,7 +587,7 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, Fil
         
             for (size_t i =  0; i < filter.extensionCount; i++)
             {
-                if (filter.extensionStrings[i] == NULL)
+                if (filter.extensionStrings[i] == NULL || filter.extensionStrings[i][0] == '\0')
                 {
                     result.resultCode = FILTER_INVALID_INPUT;
                     return result;
