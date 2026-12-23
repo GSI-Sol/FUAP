@@ -246,6 +246,11 @@ static char *appendSuffix(const char *filename, const char *suffix)
 
 bool validateFile(const char *filename, FileExtensionFilter filter)
 {
+    if (!filename)
+    {
+        return false;
+    }
+
     if (filter.filterMode != FILTER_INCLUDE &&
     filter.filterMode != FILTER_EXCLUDE &&
     filter.filterMode != FILTER_NOFILTER)
