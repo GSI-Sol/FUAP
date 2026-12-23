@@ -1114,7 +1114,26 @@ static void testFilterFilesAllocationOverflow(void)
     CHECK(result.filenames == NULL);
 }
 
-//rename files tests
+static void testFilterFilesEmptyExtensionString(void)
+{
+    const char *filenames[] = { "photo.jpg" };
+    const char *extensions[] = { "" };
+
+    FileExtensionFilter filter =
+    {
+        .extensionStrings = extensions,
+        .extensionCount = 1,
+        .filterMode = FILTER_INCLUDE
+    };
+
+    FileFilterResult result = filterFiles(filenames, 1, filter);
+
+    CHECK(result.resultCode == FILTER_INVALID_INPUT);
+    CHECK(result.count == 0);
+    CHECK(result.filenames == NULL);
+
+    free(result.filenames);
+}
 
 static void testRenameFilesPrependPrefix(void)
 {
@@ -2816,6 +2835,7 @@ int main(void)
     testFilterFilesExcludeSingleFilename();
     testFilterFilesIncludeSingleFilename();
     testFilterFilesAllocationOverflow();
+    testFilterFilesEmptyExtensionString();
 
     testRenameFilesPrependPrefix();
     testRenameFilesAppendSuffix();
