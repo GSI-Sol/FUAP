@@ -465,7 +465,7 @@ static RenameFileOperationResult renameFile(
         };
     }
 
-    if (sourceStatus == FILEPATH_ERROR)
+    if (!isRegularFile(oldFilePath))
     {
         free(oldFilePath);
         free(newFilePath);
