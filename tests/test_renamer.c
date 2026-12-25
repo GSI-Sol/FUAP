@@ -1859,6 +1859,70 @@ static void testRenameFilesDestinationIsDirectory(void)
     CHECK(removeTestDirectory(directory) == 0);
 }
 
+static void testRenameFilesSourceIsDirectory(void)
+{
+    const char *directory = "fuap_test_source_directory";
+    const char *sourceDirectoryName = "nested";
+    const char *sourcePath =
+        "fuap_test_source_directory/nested";
+
+    // Create the working directory.
+    if (createTestDirectory(directory) != 0)
+    {
+        CHECK(false);
+        return;
+    }
+
+    CHECK(true);
+
+    // Create a directory that will be passed as the source.
+    if (createTestDirectory(sourcePath) != 0)
+    {
+        CHECK(false);
+        removeTestDirectory(directory);
+        return;
+    }
+
+    CHECK(true);
+
+    const char *filenames[] = { sourceDirectoryName };
+
+    // Attempt to rename the directory as though it were a regular file.
+    RenameFilesResult result = renameFiles(
+        directory,
+        filenames,
+        1,
+        "_backup",
+        RENAME_APPEND_SUFFIX,
+        false
+    );
+
+    // Verify the batch result.
+    CHECK(result.resultCode == RENAME_SUCCESS);
+    CHECK(result.count == 1);
+    CHECK(result.renamedCount == 0);
+    CHECK(result.skippedCount == 0);
+    CHECK(result.failedCount == 1);
+
+    // Verify the individual result.
+    CHECK(result.fileResults != NULL);
+
+    if (result.fileResults != NULL)
+    {
+        CHECK(result.fileResults[0].status == RENAME_FILESYSTEM_ERROR);
+        CHECK(strcmp(result.fileResults[0].originalFilename, sourceDirectoryName) == 0);
+        CHECK(strcmp(result.fileResults[0].newFilename, "nested_backup") == 0);
+    }
+
+    freeRenameFilesResult(&result);
+
+    // Verify that the original directory still exists.
+    CHECK(removeTestDirectory(sourcePath) == 0);
+
+    // Clean up the working directory.
+    CHECK(removeTestDirectory(directory) == 0);
+}
+
 static void testRenameFilesOverwriteExistingFile(void)
 {
     const char *directory = "fuap_test_overwrite";
@@ -2939,6 +3003,7 @@ int main(void)
     testRenameFilesSourceNotFound();
     testRenameFilesDestinationExistsNoOverwrite();
     testRenameFilesDestinationIsDirectory();
+    testRenameFilesSourceIsDirectory();
     testRenameFilesOverwriteExistingFile();
     testRenameFilesMixedResults();
     testRenameFilesNullFilenameEntry();
