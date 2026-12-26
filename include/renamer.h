@@ -29,6 +29,7 @@ enum RenameStatus
 {
     RENAME_SUCCESS,
     RENAME_INVALID_INPUT,
+    RENAME_INVALID_TARGET,
     RENAME_MEMORY_ERROR,
     RENAME_TRUNCATED_FILEPATH,
     RENAME_SOURCE_NOT_FOUND,
@@ -68,10 +69,74 @@ typedef struct
     enum RenameStatus resultCode;
 } RenameFilesResult;
 
-char *generateNewFilename(const char *filename, const char *text, enum RenameOperation operation);
+typedef struct
+{
+    const char *originalDirectoryName;
+    char *newDirectoryName;
+    enum RenameStatus status;
+} RenameDirectoryResult;
+
+typedef struct
+{
+    RenameDirectoryResult *directoryResults;
+    size_t count;
+    size_t renamedCount;
+    size_t skippedCount;
+    size_t failedCount;
+    enum RenameStatus resultCode;
+} RenameDirectoriesResult;
+
+typedef struct
+{
+    const char *originalName;
+    char *newName;
+    enum RenameStatus status;
+} RenameItemResult;
+
+typedef struct
+{
+    RenameItemResult *itemResults;
+    size_t count;
+    size_t renamedCount;
+    size_t skippedCount;
+    size_t failedCount;
+    enum RenameStatus resultCode;
+} RenameItemsResult;
+
+char *generateNewFilename(const char *filename, 
+                          const char *text, 
+                          enum RenameOperation operation);
 void freeRenameFilesResult(RenameFilesResult *result);
-bool validateFile(const char *filename, FileExtensionFilter filter);
-FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter);
-RenameFilesResult renameFiles(const char *workingDirectory, const char **filenames, const size_t filecount, const char *text, enum RenameOperation operation, bool overwrite);
+bool validateFile(const char *filename, 
+                  FileExtensionFilter filter);
+FileFilterResult filterFiles(const char **filenames, 
+                             const size_t filecount, 
+                             FileExtensionFilter filter);
+RenameFilesResult renameFiles(const char *workingDirectory, 
+                              const char **filenames, 
+                              const size_t filecount, 
+                              const char *text, 
+                              enum RenameOperation operation, 
+                              bool overwrite);
+void freeRenameDirectoriesResult(RenameDirectoriesResult *result);
+void freeRenameItemsResult(RenameItemsResult *result);
+
+RenameDirectoriesResult renameDirectories(
+    const char *workingDirectory,
+    const char **directoryNames,
+    const size_t directoryCount,
+    const char *text,
+    enum RenameOperation operation,
+    bool overwrite
+);
+
+RenameItemsResult renameItems(
+    const char *workingDirectory,
+    const char **items,
+    const size_t itemCount,
+    const char *text,
+    enum RenameOperation operation,
+    bool overwrite
+);
 
 #endif
