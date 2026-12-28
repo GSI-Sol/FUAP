@@ -345,6 +345,12 @@ typedef struct
     enum RenameStatus status;
 } RenameFileOperationResult;
 
+typedef struct
+{
+    char *newDirectoryName;
+    enum RenameStatus status;
+} RenameDirectoryOperationResult;
+
 static RenameFileOperationResult renameFile(
     const char *workingDirectory,
     const char *filename,
@@ -572,6 +578,35 @@ static RenameFileOperationResult renameFile(
     };
 }
 
+static RenameDirectoryOperationResult renameDirectory(
+    const char *workingDirectory,
+    const char *directoryName,
+    const char *text,
+    enum RenameOperation operation,
+    bool overwrite)
+{
+    size_t workingDirectoryLength = 0;
+    size_t directoryNameLength = 0;
+    size_t textLength = 0;
+
+    if (!workingDirectory || strlen(workingDirectory) == 0 ||
+        !directoryName || strlen(directoryName) == 0 ||
+        !text || strlen(text) == 0)
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+    else
+    {
+        workingDirectoryLength = strlen(workingDirectory);
+        directoryNameLength = strlen(directoryName);
+        textLength = strlen(text);
+    }
+
+    
+}
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
 {
     FileFilterResult result = {
