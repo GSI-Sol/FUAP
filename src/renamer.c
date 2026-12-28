@@ -85,6 +85,22 @@ static bool isRegularFile(const char *filename)
 
 }
 
+bool isDirectory(const char *path) 
+{
+    if (path == NULL) return false;
+
+#ifdef _WIN32
+    DWORD attr = GetFileAttributesA(path);
+    return (attr != INVALID_FILE_ATTRIBUTES) && (attr & FILE_ATTRIBUTE_DIRECTORY);
+#else
+    struct stat path_stat;
+    if (stat(path, &path_stat) != 0) {
+        return false; // Path does not exist or permission denied
+    }
+    return S_ISDIR(path_stat.st_mode);
+#endif
+}
+
 static int replaceFile(const char *sourcePath, const char *destinationPath)
 {
 #ifdef _WIN32
