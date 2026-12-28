@@ -605,8 +605,27 @@ static RenameDirectoryOperationResult renameDirectory(
         textLength = strlen(text);
     }
 
+    if (operation != RENAME_PREPEND_PREFIX &&
+    operation != RENAME_APPEND_SUFFIX)
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
+    if (workingDirectoryLength > SIZE_MAX - directoryNameLength - 2 ||
+        directoryNameLength > SIZE_MAX - textLength - 1)
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
     
 }
+
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
 {
     FileFilterResult result = {
