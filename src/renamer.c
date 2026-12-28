@@ -85,19 +85,37 @@ static bool isRegularFile(const char *filename)
 
 }
 
-bool isDirectory(const char *path) 
+static bool isDirectory(const char *path)
 {
-    if (path == NULL) return false;
+    if (!path)
+    {
+        return false;
+    }
 
 #ifdef _WIN32
-    DWORD attr = GetFileAttributesA(path);
-    return (attr != INVALID_FILE_ATTRIBUTES) && (attr & FILE_ATTRIBUTE_DIRECTORY);
-#else
-    struct stat path_stat;
-    if (stat(path, &path_stat) != 0) {
-        return false; // Path does not exist or permission denied
+    DWORD attributes = GetFileAttributesA(path);
+
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+    {
+        return false;
     }
-    return S_ISDIR(path_stat.st_mode);
+
+    if (attributes & FILE_ATTRIBUTE_REPARSE_POINT)
+    {
+        return false;
+    }
+
+    return (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+
+#else
+    struct stat pathStat;
+
+    if (lstat(path, &pathStat) != 0)
+    {
+        return false;
+    }
+
+    return S_ISDIR(pathStat.st_mode);
 #endif
 }
 
