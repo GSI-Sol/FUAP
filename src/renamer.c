@@ -650,6 +650,36 @@ static RenameDirectoryOperationResult renameDirectory(
         };
     }
 
+    char *newDirectoryName = generateNewFilename(
+                            directoryName,
+                            text,
+                            operation
+                            );
+
+    if (!newDirectoryName)
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_MEMORY_ERROR
+        };
+    }
+
+    size_t newDirectoryNameLength = strlen(newDirectoryName);
+
+    if (workingDirectoryLength > SIZE_MAX - newDirectoryNameLength - 2)
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
+    size_t oldDirectoryPathLength = workingDirectoryLength + directoryNameLength + 2;
+    size_t newDirectoryPathLength = workingDirectoryLength + newDirectoryNameLength + 2;
+
+    char *oldDirectoryPath = malloc(oldDirectoryPathLength);
+    char *newDirectoryPath = malloc(newDirectoryPathLength);
+
     
 }
 
