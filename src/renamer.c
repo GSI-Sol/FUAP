@@ -623,6 +623,33 @@ static RenameDirectoryOperationResult renameDirectory(
         };
     }
 
+    if (stringsEqualIgnoreCase(directoryName, ".") ||
+    stringsEqualIgnoreCase(directoryName, ".."))
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
+    if (strchr(directoryName, '/') || strchr(directoryName, '\\') ||
+        strchr(text, '/') || strchr(text, '\\') ||
+        strchr(directoryName, ':') || strchr(text, ':'))
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
+    if (isEmptyOrWhitespace(directoryName))
+    {
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = NULL,
+            .status = RENAME_INVALID_INPUT
+        };
+    }
+
     
 }
 
@@ -738,7 +765,7 @@ FileFilterResult filterFiles(const char **filenames, const size_t filecount, Fil
             }
             
         }
-
+ 
     }
 
     return result;
