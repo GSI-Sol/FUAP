@@ -680,7 +680,17 @@ static RenameDirectoryOperationResult renameDirectory(
     char *oldDirectoryPath = malloc(oldDirectoryPathLength);
     char *newDirectoryPath = malloc(newDirectoryPathLength);
 
-    
+    if (!oldDirectoryPath || !newDirectoryPath)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_MEMORY_ERROR
+        };
+    }
+
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
