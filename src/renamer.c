@@ -730,6 +730,41 @@ static RenameDirectoryOperationResult renameDirectory(
         };
     }
 
+    enum FilepathStatus sourceStatus = filepathExists(oldDirectoryPath);
+
+    if (sourceStatus == FILEPATH_NOT_FOUND)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_SOURCE_NOT_FOUND
+        };
+    }
+
+    if (sourceStatus == FILEPATH_ERROR)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
+    }
+
+    if (!isDirectory(oldDirectoryPath))
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_INVALID_TARGET
+        };
+    }
+
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
