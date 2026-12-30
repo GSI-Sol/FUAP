@@ -789,6 +789,25 @@ static RenameDirectoryOperationResult renameDirectory(
         };
     }
 
+    if (rename(oldDirectoryPath, newDirectoryPath) != 0)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
+    }
+
+    free(oldDirectoryPath);
+    free(newDirectoryPath);
+
+    return (RenameDirectoryOperationResult) {
+        .newDirectoryName = newDirectoryName,
+        .status = RENAME_SUCCESS
+    };
+
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
