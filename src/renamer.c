@@ -358,6 +358,9 @@ static RenameFileOperationResult renameFile(
     enum RenameOperation operation,
     bool overwrite)
 {
+
+    (void)overwrite;
+
     size_t workingDirectoryLength = 0;
     size_t filenameLength = 0;
     size_t textLength = 0;
