@@ -691,6 +691,45 @@ static RenameDirectoryOperationResult renameDirectory(
         };
     }
 
+    int oldPathLength = snprintf(
+        oldDirectoryPath,
+        oldDirectoryPathLength,
+        "%s/%s",
+        workingDirectory,
+        directoryName
+    );
+
+    int newPathLength = snprintf(
+        newDirectoryPath,
+        newDirectoryPathLength,
+        "%s/%s",
+        workingDirectory,
+        newDirectoryName
+    );
+
+    if (oldPathLength < 0 || newPathLength < 0)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_FILESYSTEM_ERROR
+        };
+    }
+
+    if ((size_t)oldPathLength >= oldDirectoryPathLength ||
+        (size_t)newPathLength >= newDirectoryPathLength)
+    {
+        free(oldDirectoryPath);
+        free(newDirectoryPath);
+
+        return (RenameDirectoryOperationResult) {
+            .newDirectoryName = newDirectoryName,
+            .status = RENAME_TRUNCATED_FILEPATH
+        };
+    }
+
 }
 
 FileFilterResult filterFiles(const char **filenames, const size_t filecount, FileExtensionFilter filter)
