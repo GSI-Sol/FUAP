@@ -994,6 +994,25 @@ RenameFilesResult renameFiles(const char *workingDirectory, const char **filenam
     return result;
 }
 
+RenameDirectoriesResult renameDirectories(
+    const char *workingDirectory,
+    const char **directoryNames,
+    const size_t directoryCount,
+    const char *text,
+    enum RenameOperation operation,
+    bool overwrite
+)
+{
+    RenameDirectoriesResult result = {
+        .directoryResults = NULL,
+        .count = 0,
+        .renamedCount = 0,
+        .skippedCount = 0,
+        .failedCount = 0,
+        .resultCode = RENAME_SUCCESS
+    };
+}
+
 void freeRenameFilesResult(RenameFilesResult *result)
 {
     if (!result)
