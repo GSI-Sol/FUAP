@@ -1040,6 +1040,21 @@ RenameDirectoriesResult renameDirectories(
     }
 
     result.count = directoryCount;
+
+    for (size_t i = 0; i < directoryCount; i++)
+    {
+        RenameDirectoryOperationResult operationResult = renameDirectory(
+            workingDirectory,
+            directoryNames[i],
+            text,
+            operation,
+            overwrite
+        );
+
+        result.directoryResults[i].originalDirectoryName = directoryNames[i];
+        result.directoryResults[i].newDirectoryName = operationResult.newDirectoryName;
+        result.directoryResults[i].status = operationResult.status;
+    }
 }
 
 void freeRenameFilesResult(RenameFilesResult *result)
