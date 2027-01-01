@@ -1011,6 +1011,16 @@ RenameDirectoriesResult renameDirectories(
         .failedCount = 0,
         .resultCode = RENAME_SUCCESS
     };
+
+    if (!workingDirectory || strlen(workingDirectory) == 0 ||
+    !directoryNames || directoryCount == 0 ||
+    !text || strlen(text) == 0 ||
+    (operation != RENAME_PREPEND_PREFIX &&
+     operation != RENAME_APPEND_SUFFIX))
+    {
+        result.resultCode = RENAME_INVALID_INPUT;
+        return result;
+    }
 }
 
 void freeRenameFilesResult(RenameFilesResult *result)
