@@ -1021,6 +1021,25 @@ RenameDirectoriesResult renameDirectories(
         result.resultCode = RENAME_INVALID_INPUT;
         return result;
     }
+
+    if (directoryCount > SIZE_MAX / sizeof(RenameDirectoryResult))
+    {
+        result.resultCode = RENAME_MEMORY_ERROR;
+        return result;
+    }
+
+    result.directoryResults = calloc(
+        directoryCount,
+        sizeof(RenameDirectoryResult)
+    );
+
+    if (!result.directoryResults)
+    {
+        result.resultCode = RENAME_MEMORY_ERROR;
+        return result;
+    }
+
+    result.count = directoryCount;
 }
 
 void freeRenameFilesResult(RenameFilesResult *result)
